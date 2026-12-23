@@ -71,7 +71,7 @@ A = m * [a11, a12;
 %% 5.2 Structural stiffness matrix
 
 E = [4 * EI / s^3,  0;
-    0,              GJ / s];
+    0,   GJ / s];
 
 %% 5.3 Proportional structural damping
 
