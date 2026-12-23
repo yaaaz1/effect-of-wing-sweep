@@ -11,7 +11,7 @@ MATLAB framework for aeroelastic stability analysis of straight and swept wings,
 | [`swept_3dof.m`](./swept_3dof.m) | 3-DOF swept-wing model adding a second bending mode. | [Details](./docs/swept_3dof.txt) |
 | [`dynamicapp/`](./dynamicapp/) | Interactive App Designer UI (`dynamicapp.m`, v5): 2–4 DOF, Gauss-Legendre quadrature and exports. | [Details](./docs/dynamicapp.txt) |
 
-Full folder overview: [`docs/README.txt`](./docs/README.txt)
+Full overview: [`docs/README.txt`](./docs/README.txt)
 
 ## Scripts & Application Overview
 
