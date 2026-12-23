@@ -1,0 +1,44 @@
+swept_2dof.m
+
+
+SWEPT-WING 2-DOF BINARY AEROELASTIC MODEL
+
+This MATLAB script analyses the aeroelastic behaviour of a swept wing
+across a range of sweep angles using a 2-DOF binary model.
+
+The two generalised coordinates represent:
+- bending, through the assumed bending shape (y0 / s0)^2;
+- torsion, through the torsional coordinate.
+
+Using a fixed projected semi-span s and structural length
+s0 = s / cos(Lambda), the script defines the structural inertia,
+structural stiffness and proportional structural damping matrices,
+together with the swept-wing aerodynamic damping and aerodynamic
+stiffness matrices. The 4x4 state-space matrix is assembled at each
+airspeed and sweep angle, and its eigenvalues are calculated.
+
+The eigenvalues are tracked between consecutive airspeed values by
+minimising the complex eigenvalue distance over all permutations to
+maintain consistent modal branches. Their imaginary and real parts are
+then used to calculate the frequencies and damping ratios.
+
+
+OUTPUT
+
+The script prints a summary table of divergence and flutter speeds
+against sweep angle and generates:
+- V-f plots (frequency vs airspeed);
+- V-g plots (damping ratio vs airspeed), with flutter and divergence markers;
+- critical speeds plot (divergence and flutter speed vs sweep angle).
+
+
+NOTES
+
+- Divergence is identified from the first sign change of
+  det(rho * V^2 * C + E);
+- Flutter is identified from the first zero-crossing of damping ratio
+  from positive to negative for an oscillatory mode (frequency > 0.1 Hz),
+  provided when below divergence;
+- Structural damping can be enabled or disabled using damping_Y_N;
+- The aerodynamic damping formulation includes the unsteady term
+  Mthetadot = -1.2.
