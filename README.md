@@ -3,7 +3,7 @@
 [![MATLAB](https://img.shields.io/badge/MATLAB-R2019a%2B-orange)](https://www.mathworks.com/products/matlab.html)
 [![Version](https://img.shields.io/badge/version-v5-blue)](#version-history)
 
-MATLAB framework for the aeroelastic stability analysis of straight and swept wings. It computes static divergence and dynamic flutter speeds over sweep angles from $-30^\circ$ to $+30^\circ$, using reduced-order bending-torsion models with explicit aerodynamic and structural assumptions.
+MATLAB framework for the aeroelastic stability analysis of straight and swept wings. It computes static divergence and dynamic flutter speeds over a range of sweep angles, using reduced-order bending-torsion models with explicit aerodynamic and structural assumptions.
 
 
 ---
@@ -30,13 +30,13 @@ MATLAB framework for the aeroelastic stability analysis of straight and swept wi
 
 ## Abstract
 
-Wing sweep changes the coupling between bending and torsion and therefore the stability boundaries of a cantilevered wing. This repository models a uniform, untapered wing with fixed root and analyses how forward and backward sweep, from $\Lambda = -30^\circ$ to $+30^\circ$, affect divergence and flutter speeds. The analysis starts from a 2-DOF bending-torsion model, verifies it against the straight-wing formulation and the analytical divergence speed at zero sweep, and then adds a second bending mode to test the sensitivity of the predictions to the assumed bending shape. Divergence is comparatively insensitive to the bending representation; flutter is not.
+Wing sweep changes the coupling between bending and torsion and therefore the stability boundaries of a cantilevered wing. This repository models a uniform, untapered wing with fixed root and analyses how forward and backward sweep, from $\Lambda = -30^\circ$ to $+30^\circ$, affect divergence and flutter speeds. The analysis starts from a 2-DOF bending-torsion model, verifies it against the straight-wing formulation and the analytical divergence speed at zero sweep, and then adds a second bending mode to test the sensitivity of the predictions to the assumed bending shape. Divergence is comparatively insensitive to the bending representation, flutter is not.
 
 ---
 
 ## Introduction
 
-Flutter is a dynamic instability in which aerodynamic forces feed energy into a coupled structural mode, causing its damping to fall to zero. Divergence is a static instability in which aerodynamic loading increases torsional deformation until the structure loses stiffness. Sweep matters for both because it introduces odd-in-$\sin\Lambda$ terms into the aerodynamic stiffness matrix, so forward and backward sweep couple bending and torsion differently.
+Flutter is a dynamic instability in which aerodynamic forces feed energy into a coupled structural mode, causing its damping to fall to zero. Divergence is a static instability in which aerodynamic loading increases torsional deformation until the structure loses stiffness. Sweep matters for both because it adds terms that change sign with the direction of the sweep to the aerodynamic stiffness matrix. As a result, forward and backward sweep couple bending and torsion in different ways.
 
 The repository has two goals:
 
