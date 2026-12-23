@@ -5,7 +5,6 @@
 
 MATLAB framework for the aeroelastic stability analysis of straight and swept wings. It computes static divergence and dynamic flutter speeds over sweep angles from $-30^\circ$ to $+30^\circ$, using reduced-order bending-torsion models with explicit aerodynamic and structural assumptions.
 
-Developed as the aeroelasticity project for the Master's Degree in Aerospace Engineering, University of Padua (Structural Dynamics and Aeroelasticity, 2026).
 
 ---
 
@@ -342,3 +341,4 @@ Parameters are set in the block at the top of each script. The application reads
 
 2. Scabbia, F. (2026). *Structural Dynamics and Aeroelasticity*, lecture notes. Department of Industrial Engineering, University of Padua, Padua, Italy.
 
+<sub>Developed for the Structural Dynamics and Aeroelasticity course, Master's Degree in Aerospace Engineering, University of Padova.</sub>
