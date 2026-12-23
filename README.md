@@ -60,7 +60,7 @@ effect-of-wing-sweep/
 
 | Component | Path | Purpose | Notes |
 | :--- | :--- | :--- | :--- |
-| Straight-wing baseline | [`standalone_scripts/unswept.m`](./standalone_scripts/unswept.m) | 2-DOF $V$-$f$ and $V$-$g$ analysis at $\Lambda = 0^\circ$ | [`docs/unswept.txt`](./docs/unswept.txt) |
+| Straight-wing baseline | [`standalone_scripts/unswept.m`](./standalone_scripts/unswept.m) | 2-DOF $V-f$ and $V-g$ analysis at $\Lambda = 0^\circ$ | [`docs/unswept.txt`](./docs/unswept.txt) |
 | Swept, 2-DOF | [`standalone_scripts/swept_2dof.m`](./standalone_scripts/swept_2dof.m) | Critical speeds versus sweep angle | [`docs/swept_2dof.txt`](./docs/swept_2dof.txt) |
 | Swept, 3-DOF | [`standalone_scripts/swept_3dof.m`](./standalone_scripts/swept_3dof.m) | Adds a cubic bending shape to the 2-DOF model | [`docs/swept_3dof.txt`](./docs/swept_3dof.txt) |
 | Interactive application | [`dynamicapp/dynamicapp.m`](./dynamicapp/dynamicapp.m) | GUI for 2- to 4-DOF analysis and assumption comparison | [`docs/dynamicapp.txt`](./docs/dynamicapp.txt) |
