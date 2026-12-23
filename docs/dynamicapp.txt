@@ -1,0 +1,35 @@
+dynamicapp.m
+
+
+INTERACTIVE SWEPT-WING AEROELASTICITY APPLICATION
+
+This MATLAB App Designer application (dynamicapp, v5) provides an
+interactive interface for analysing the aeroelastic stability of
+straight and swept wings across a range of modelling assumptions.
+
+It uses a fixed planform-mass inertia matrix and 12-point Gauss-Legendre
+quadrature to evaluate 2-DOF, 3-DOF and 4-DOF assumed-shape models.
+Eigenvalues are tracked smoothly across airspeed using matchpairs, with
+NaN masking for divergence-related jumps. Static divergence (V_div) and
+flutter (V_flu) speeds are calculated via linear interpolation.
+
+The user can select student/registration-derived parameters (or enter a
+custom registration number) and configure aerodynamic damping,
+lift-curve slope, structural damping, span convention, sweep terms in
+B, and mode shapes. The app opens at Step 2 of a 4-step model
+refinement progression (with z = 1%) and supports stepping through and
+batch-exporting all four steps.
+
+
+OUTPUT
+
+The interface is organised into five tabs:
+- Critical Speeds vs Sweep;
+- Frequency vs Speed (V-f) with adjustable |Lambda| slider;
+- Damping Ratio vs Speed (V-g) with adjustable |Lambda| slider;
+- Assumptions & Trade-offs (scrollable, filterable 6-column table);
+- LaTeX Formulas & Complete Closed-Form Matrices (with live LaTeX code
+  and unified 2-page A4 vector PDF export).
+
+Plots can be exported as PNG (with optional SVG toggle) and saved into
+an 'Export DynamicApp' folder located alongside the .m file.
