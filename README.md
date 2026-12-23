@@ -210,7 +210,7 @@ A four-coordinate extension (cubic bending plus quadratic twist) is implemented 
 
 The app opens at Step 2 of a four-step refinement sequence, from a coarse quasi-steady 2-DOF model to a 3-D finite-wing 3-DOF model, all with $\zeta = 1\%$. Each step can be run and exported in one batch.
 
-**Tabs:** critical speeds versus sweep; $V$-$f$ and $V$-$g$ at an adjustable $|\Lambda|$; a filterable table of assumptions and trade-offs; and the closed-form matrices with live LaTeX source and a two-page A4 vector PDF export.
+**Tabs:** critical speeds versus sweep; $V-f$ and $V-g$ at an adjustable $|\Lambda|$; a filterable table of assumptions and trade-offs; and the closed-form matrices with live LaTeX source and a two-page A4 vector PDF export.
 
 **Export:** plots as 300 dpi PNG, with optional vector SVG, saved to a `Export DynamicApp` folder beside `dynamicapp.m`.
 
