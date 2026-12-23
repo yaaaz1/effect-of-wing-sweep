@@ -25,7 +25,7 @@ MATLAB framework for the aeroelastic stability analysis of straight and swept wi
 
 ## Overview
 
-Wing sweep changes the coupling between bending and torsion, and therefore the stability boundaries of a cantilevered wing. This repository models a uniform, untapered wing with fixed root and studies how forward and backward sweep, from $\Lambda = -30^\circ$ to $+30^\circ$, affect divergence and flutter speeds.
+Wing sweep changes the coupling between bending and torsion and therefore the stability boundaries of a cantilevered wing. This repository models a uniform, untapered wing with fixed root and studies how forward and backward sweep, from $\Lambda = -30^\circ$ to $+30^\circ$, affect divergence and flutter speeds.
 
 The analysis has two goals:
 
@@ -98,7 +98,7 @@ $$
 \mathbf{A}\ddot{\mathbf{q}} + \left(\rho V \mathbf{B} + \mathbf{D}\right)\dot{\mathbf{q}} + \left(\rho V^2 \mathbf{C} + \mathbf{E}\right)\mathbf{q} = \mathbf{0},
 $$
 
-where $\mathbf{A}$ is the inertia matrix, $\mathbf{E}$ the structural stiffness, $\mathbf{D}$ the structural damping, and $\mathbf{B}$, $\mathbf{C}$ the aerodynamic damping and stiffness matrices. Structural damping is Rayleigh, $\mathbf{D} = \alpha\mathbf{A} + \beta\mathbf{E}$ (Wright and Cooper, 2015, Section 10.5.6), with modal damping ratios $\zeta_1 = \zeta_2 = 1\%$.
+where $\mathbf{A}$ is the inertia matrix, $\mathbf{E}$ the structural stiffness, $\mathbf{D}$ the structural damping and $\mathbf{B}$, $\mathbf{C}$ the aerodynamic damping and stiffness matrices. Structural damping is Rayleigh, $\mathbf{D} = \alpha\mathbf{A} + \beta\mathbf{E}$ (Wright and Cooper, 2015, Section 10.5.6), with modal damping ratios $\zeta_1 = \zeta_2 = 1\%$.
 
 The inertia matrix is independent of sweep because $s$ is fixed. The stiffness matrix depends on $s_0$, because bending and torsion develop along the actual length of the swept elastic axis. The aerodynamic matrices $\mathbf{B}$ and $\mathbf{C}$ depend on $\Lambda$ through $\sin\Lambda$ and $\cos\Lambda$; their leading terms in $\sin\Lambda$ change sign with the direction of sweep. The unsteady pitch-rate term is $M_{\dot\theta} = -1.2$.
 
@@ -131,7 +131,7 @@ $$
 | Swept-wing model at $\Lambda = 0^\circ$ (`swept_2dof.m`) | 6.302 | 6.717 | 169.06 | – |
 | Analytical solution | 6.313 | 6.953 | 169.06 | – |
 
-The two numerical formulations agree exactly, and the divergence speed agrees with the analytical value. The first natural frequency differs from the analytical value by about 0.2%, the second by about 3.5%. The 2-DOF model identifies no flutter at zero sweep.
+The two numerical formulations agree exactly and the divergence speed agrees with the analytical value. The first natural frequency differs from the analytical value by about 0.2%, the second by about 3.5%. The 2-DOF model identifies no flutter at zero sweep.
 
 ---
 
@@ -172,7 +172,7 @@ $$
 z(x, y_0, t) = \left(\frac{y_0}{s_0}\right)^2 q_{b1}(t) + \left(\frac{y_0}{s_0}\right)^3 q_{b2}(t) + \left(\frac{y_0}{s_0}\right)(x - x_f)\, q_t(t).
 $$
 
-The generalised coordinates become $\mathbf{q} = [q_{b1}, q_{b2}, q_t]^T$, the matrices are $3\times 3$, and the state-space system is $6\times 6$. The critical-speed criteria are unchanged.
+The generalised coordinates become $\mathbf{q} = [q_{b1}, q_{b2}, q_t]^T$, the matrices are $3\times 3$ and the state-space system is $6\times 6$. The critical-speed criteria are unchanged.
 
 Key differences from the 2-DOF results:
 
@@ -192,7 +192,7 @@ A four-coordinate extension (cubic bending plus quadratic twist) is implemented 
 
 **Numerical method**
 
-- Fixed planform-mass inertia matrix, $\mathbf{A} = m\,s\,\hat{\mathbf{A}}$.
+- Fixed planform-mass inertia matrix $\mathbf{A}$.
 - 12-point Gauss-Legendre quadrature for all assumed-shape integrals (2-, 3- and 4-DOF).
 - Eigenvalue tracking with `matchpairs`, with NaN masking of round-off jumps.
 - $V_D$ and $V_F$ refined by linear interpolation.
@@ -230,7 +230,7 @@ The app opens at Step 2 of a four-step refinement sequence, from a coarse quasi-
 | Projected span fixed | Keeps planform area and mass constant | Structural span changes with sweep; the alternative convention is available in the app |
 | Divergence from a sign change of $\det(\rho V^2\mathbf{C} + \mathbf{E})$; flutter from zero damping of an oscillatory mode | Standard criteria for the linear model | The 0.1 Hz frequency threshold is a numerical filter; flutter is accepted only below divergence |
 
-The predictions depend on these choices, and different defensible assumptions lead to different results. The application is designed to make that dependence visible.
+The predictions depend on these choices and different defensible assumptions lead to different results. The application is designed to make that dependence visible.
 
 ---
 
@@ -270,7 +270,7 @@ Per-script notes: [`unswept.txt`](./docs/unswept.txt), [`swept_2dof.txt`](./docs
 - Forward and backward sweep affect divergence and flutter differently. Divergence rises steadily with backward sweep and falls only slightly with forward sweep.
 - Flutter in the 2-DOF model appears only at the largest sweep magnitudes. The 3-DOF model predicts flutter across the whole sweep range, including zero sweep.
 - The sensitivity of flutter to the bending representation is much larger than that of divergence. Convergence with respect to the number of bending coordinates should be checked before drawing quantitative conclusions.
-- Future work: convergence study with the four-coordinate model, relaxation of the strip-theory assumption, and inclusion of a rigid-body mode.
+- Future work: convergence study with the four-coordinate model, relaxation of the strip-theory assumption and inclusion of a rigid-body mode.
 
 ---
 
