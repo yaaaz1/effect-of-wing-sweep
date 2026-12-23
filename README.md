@@ -6,15 +6,15 @@ MATLAB framework for aeroelastic stability analysis of straight and swept wings,
 
 ```text
 Effect-of-sweep-on-divergence-and-flutter-speed/
-├── README.md                                  # Project overview, methodology & navigation
+├── README.md                                  # Overview, methodology & navigation
 ├── dynamicapp/                                # Main interactive MATLAB application
 │   ├── dynamicapp.m                           # 5-tab App Designer GUI (DynamicApp_Aeroelasticity)
 │   └── base_code/
-│       └── FinalAeroelasticityCodeV5.m        # Standalone CLI v5 solver powering the app
-├── standalone_scripts/                        # Progressive coursework scripts
-│   ├── unswept.m                              # Straight-wing 2-DoF baseline (Lambda = 0 deg)
-│   ├── swept_2dof.m                           # Swept-wing 2-DoF binary model (-30..+30 deg)
-│   └── swept_3dof.m                           # Swept-wing 3-DoF Rayleigh-Ritz model (+u^3 bend)
+│       └── FinalAeroelasticityCodeV5.m        # CLI v5 solver powering the app
+├── standalone_scripts/                        # Progressive scripts
+│   ├── unswept.m                              # Straight-wing 2-DOF baseline (Lambda = 0 deg)
+│   ├── swept_2dof.m                           # Swept-wing 2-DOF binary model (-30..+30 deg)
+│   └── swept_3dof.m                           # Swept-wing 3-DOF Rayleigh-Ritz model (+u^3 bend)
 └── future_updates/                            # Post-submission development sandbox
     └── PostSubmission_updates.md              # Update log & post-deadline changelog
 ```
