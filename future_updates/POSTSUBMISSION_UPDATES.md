@@ -10,7 +10,7 @@ To preserve the integrity and exact commit timestamps of the official graded del
 
 | Date | Version / File | Author(s) | Summary of Changes |
 | :--- | :--- | :--- | :--- |
-| 2026-12-23 | `PostSubmission_updates.md` | Group T | Initialized the `future_updates/` directory and changelog structure prior to post-submission development. |
+| 2026-12-23 | `POSTSUBMISSION_UPDATE.md` | Group T | Initialized the `future_updates/` directory and changelog structure prior to post-submission development. |
 
 <!--
 Template for future entries:
