@@ -223,11 +223,11 @@ $$
 | Symbol | Meaning | Symbol | Meaning |
 | ----- | ----- | ----- | ----- |
 | $w, \theta$ | Bending deflection and torsional twist | $s, s_0$ | Projected semi-span ($7.5~\mathrm{m}$) and structural span ($s/\cos\Lambda$) |
-| $V$ | Free-stream airspeed [$\mathrm{m/s}$] | $c$ | Wing chord [$2.0~\mathrm{m}$] |
-| $V_D, V_F$ | Static divergence and flutter speeds [$\mathrm{m/s}$] | $a, a_w$ | Lift-curve slope ($2\pi$ or 3D finite-wing $a_w$) |
-| $f, \zeta$ | Modal frequency [$\mathrm{Hz}$] and damping ratio [$\%$] | $x_f, x_A$ | Elastic axis from L.E. and offset aft of A.C. ($x_f - c/4$) |
-| $\Lambda$ | Sweep angle [$\mathrm{deg}$] ($+$ = backward, $-$ = forward) | $EI, GJ$ | Bending and torsional rigidities [$\mathrm{N\cdot m^2}$] |
-| $m, \rho$ | Wing areal mass [$\mathrm{kg/m^2}$] and air density [$\mathrm{kg/m^3}$] | $M_{\dot\theta}$ | Unsteady pitch-rate damping derivative ($-1.2$) |
+| $V$ | Free-stream airspeed $[\mathrm{m/s}]$ | $c$ | Wing chord ($2.0~\mathrm{m}$) |
+| $V_D, V_F$ | Static divergence and flutter speeds $[\mathrm{m/s}]$ | $a, a_w$ | Lift-curve slope ($2\pi$ or 3D finite-wing $a_w$) |
+| $f, \zeta$ | Modal frequency $[\mathrm{Hz}]$ and damping ratio $[\%]$ | $x_f, x_A$ | Elastic axis from L.E. and offset aft of A.C. ($x_f - c/4$) |
+| $\Lambda$ | Sweep angle $[\mathrm{deg}]$ ($+$ = backward, $-$ = forward) | $EI, GJ$ | Bending and torsional rigidities $[\mathrm{N\cdot m^2}]$ |
+| $m, \rho$ | Wing areal mass $[\mathrm{kg/m^2}]$ and air density $[\mathrm{kg/m^3}]$ | $M_{\dot\theta}$ | Unsteady pitch-rate damping derivative ($-1.2$) |
 
 ### Assumptions & Limitations
 
@@ -242,7 +242,7 @@ $$
 
 At $\Lambda = 0^\circ$, the swept-wing 2-DoF formulation ([`swept_2dof.m`](standalone_scripts/swept_2dof.m) and [`dynamicapp.m`](dynamicapp/dynamicapp.m) Step 2) recovers the straight-wing baseline ([`unswept.m`](standalone_scripts/unswept.m)) and matches the analytical static divergence speed exactly:
 
-| Formulation | $f_1$ [$\mathrm{Hz}$] | $f_2$ [$\mathrm{Hz}$] | $V_D$ [$\mathrm{m/s}$] | $V_F$ [$\mathrm{m/s}$] |
+| Formulation | $f_1~[\mathrm{Hz}]$ | $f_2~[\mathrm{Hz}]$ | $V_D~[\mathrm{m/s}]$ | $V_F~[\mathrm{m/s}]$ |
 | ----- | ----- | ----- | ----- | ----- |
 | Straight-wing baseline ([`unswept.m`](standalone_scripts/unswept.m)) | $6.302$ | $6.717$ | $169.06$ | — |
 | Swept-wing 2-DoF at $\Lambda = 0^\circ$ ([`swept_2dof.m`](standalone_scripts/swept_2dof.m)) | $6.302$ | $6.717$ | $169.06$ | — |
@@ -252,7 +252,7 @@ At $\Lambda = 0^\circ$, the swept-wing 2-DoF formulation ([`swept_2dof.m`](stand
 
 In the 2-DoF baseline ($\zeta = 1\%$), the quadratic bending shape ($u^2$) over-stiffens bending by $\sim 27\%$, inverting the natural frequency ordering ($f_{\mathrm{bend}} > f_{\mathrm{tors}}$) and masking flutter across $-20^\circ \le \Lambda \le +20^\circ$. Adding the cubic bending coordinate $u^3$ in the 3-DoF model ([`swept_3dof.m`](standalone_scripts/swept_3dof.m) / App **Step 3**) restores $f_{\mathrm{bend}} < f_{\mathrm{tors}}$ and captures bending–torsion flutter across the entire sweep envelope ($a = 2\pi$, $M_{\dot\theta} = -1.2$, $\zeta = 1\%$):
 
-| $\Lambda$ [$\mathrm{deg}$] | 2-DoF $V_D$ [$\mathrm{m/s}$] | 2-DoF $V_F$ [$\mathrm{m/s}$] | 3-DoF $V_D$ [$\mathrm{m/s}$] | 3-DoF $V_F$ [$\mathrm{m/s}$] |
+| $\Lambda~[\mathrm{deg}]$ | 2-DoF $V_D~[\mathrm{m/s}]$ | 2-DoF $V_F~[\mathrm{m/s}]$ | 3-DoF $V_D~[\mathrm{m/s}]$ | 3-DoF $V_F~[\mathrm{m/s}]$ |
 | ----- | ----- | ----- | ----- | ----- |
 | $-30^\circ$ | $164.90$ | $57.88$ | $161.15$ | $83.22$ |
 | $-25^\circ$ | $164.70$ | $55.21$ | $161.78$ | $78.85$ |
