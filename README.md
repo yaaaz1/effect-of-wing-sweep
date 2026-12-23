@@ -2,7 +2,6 @@
 
 [![MATLAB](https://img.shields.io/badge/MATLAB-R2019a%2B-orange)](https://www.mathworks.com/products/matlab.html)
 [![Version](https://img.shields.io/badge/version-v5-blue)](#version-history)
-[![Licence](https://img.shields.io/badge/licence-TBD-lightgrey)](#licence)
 
 MATLAB framework for the aeroelastic stability analysis of straight and swept wings. It computes static divergence and dynamic flutter speeds as functions of sweep angle, using reduced-order bending-torsion models with explicit aerodynamic and structural assumptions.
 
