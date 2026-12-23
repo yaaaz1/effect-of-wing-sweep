@@ -46,6 +46,8 @@ effect-of-wing-sweep/
 │   ├── swept_2dof.txt
 │   ├── swept_3dof.txt
 │   └── dynamicapp.txt
+├── future_updates/                        # Post-submission developments 
+│    └── PostSubmission_updates.md         # Update log and post-submission changelog
 ├── standalone_scripts/
 │   ├── unswept.m                          # Straight-wing 2-DOF baseline (Λ = 0°)
 │   ├── swept_2dof.m                       # Swept-wing 2-DOF model (Λ ∈ [−30°, +30°])
