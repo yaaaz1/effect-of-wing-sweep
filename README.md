@@ -46,7 +46,7 @@ Because the repository separates the interactive application, its underlying CLI
 This repository provides two complementary workflows—an **interactive 5-tab MATLAB GUI** and **modular standalone scripts**—to study how wing sweep, aerodynamic/structural damping assumptions, and Rayleigh–Ritz mode-shape fidelity govern aeroelastic stability.
 
 * **Progressive Model Fidelity:** Seamless progression from straight-wing 2-DoF ([`unswept.m`](standalone_scripts/unswept.m)) to swept 2-DoF ([`swept_2dof.m`](standalone_scripts/swept_2dof.m)), swept 3-DoF ([`swept_3dof.m`](standalone_scripts/swept_3dof.m)), and generalized 2/3/4-DoF v5 solvers ([`FinalAeroelasticityCodeV5.m`](dynamicapp/base_code/FinalAeroelasticityCodeV5.m), [`dynamicapp.m`](dynamicapp/dynamicapp.m)).
-* **Consistent Sweep Kinematics:** Fixed planform-mass inertia matrix ($\mathbf{A} = m s \mathbf{A}_{\mathrm{shape}}$) preserving constant semi-wing mass ($1500~\mathrm{kg}$) and planform area ($S = 2sc$) across sweep angles, paired with swept structural span $s_0 = s / \cos\Lambda$.
+* **Consistent Sweep Kinematics:** Fixed planform-mass inertia matrix ($\mathbf{A} = m s \mathbf{A_{\mathrm{shape}}}$) preserving constant semi-wing mass ($1500~\mathrm{kg}$) and planform area ($S = 2sc$) across sweep angles, paired with swept structural span $s_0 = s / \cos\Lambda$.
 * **Exact Polynomial Integration:** 12-point Gauss–Legendre quadrature over $u = y_0 / s_0 \in [0, 1]$ for all system matrices in the v5 solver.
 * **Clean Mode Tracking & Stability Detection:** Smooth eigenvalue branch tracking via linear assignment (`matchpairs` in v5; complex-distance permutation matching in `swept_2dof.m`), $\mathrm{NaN}$ divergence-jump masking, round-off-protected flutter detection, and automatic rejection of unphysical post-divergence flutter ($V_F \ge V_D$).
 * **Publication-Ready Exports:** One-click export of 300 DPI `.png`, vector `.svg`/`.pdf`, `workspace_export.txt`, unified 2-page ISO A4 LaTeX formula/matrix PDFs, and Overleaf-ready `.tex` source files into an auto-managed `Export DynamicApp/` folder.
@@ -71,7 +71,6 @@ This repository provides two complementary workflows—an **interactive 5-tab MA
    ```
 
    *(Note: Ensure the file name matches the `classdef` name if your MATLAB version requires it.)*
-
 4. The app opens at **Step 2** by default and computes all tabs automatically. Use the left panel to switch presets (**Steps 1–4**), customize any model assumption, or adjust the $\vert\Lambda\vert$ slider.
 
 #### Option B — Standalone CLI Solver (v5)
@@ -146,10 +145,10 @@ The left control panel includes one-click preset buttons (**Step 1** through **S
 ### 5-Tab Workspace Overview
 
 1. **Critical Speeds vs Sweep:** Plots $V_D(\Lambda)$ and $V_F(\Lambda)$ across $[-30^\circ, +30^\circ]$ with a dedicated single-plot export button.
-2. **Frequency vs Speed ($V\text{--}f$):** $1\times 3$ comparison at $[-\vert\Lambda\vert, 0^\circ, +\vert\Lambda\vert]$ controlled instantaneously by the $\vert\Lambda\vert$ slider, with a **Mode Colors** toggle (conjugate-pair coloring vs. monochrome) and per-subplot export buttons.
-3. **Damping Ratio vs Speed ($V\text{--}g$):** $1\times 3$ damping evolution with flutter circles, divergence markers, $\mathrm{NaN}$ jump masking across static divergence, and per-subplot export buttons.
+2. **Frequency vs Speed** ($V\text{--}f$): $1\times 3$ comparison at $[-\vert\Lambda\vert, 0^\circ, +\vert\Lambda\vert]$ controlled instantaneously by the $\vert\Lambda\vert$ slider, with a **Mode Colors** toggle (conjugate-pair coloring vs. monochrome) and per-subplot export buttons.
+3. **Damping Ratio vs Speed** ($V\text{--}g$): $1\times 3$ damping evolution with flutter circles, divergence markers, $\mathrm{NaN}$ jump masking across static divergence, and per-subplot export buttons.
 4. **Assumptions & Trade-offs:** Live conservatism banner, **All (15) / Active Only (7)** filter, adjustable text size, and a scrollable multi-line native card/table view detailing how every model option shifts $V_D$ and $V_F$.
-5. **Formulas & Matrices:** High-legibility scrollable LaTeX cards dynamically displaying the active governing equations and **complete closed-form symbolic matrices** ($\mathbf{A}, \mathbf{E}, \mathbf{D}, \mathbf{B}, \mathbf{C}_{\mathrm{aero}}$), paired with a font-size scaler, unified 2-page A4 PDF export, and a live copyable `.tex` code viewer.
+5. **Formulas & Matrices:** High-legibility scrollable LaTeX cards dynamically displaying the active governing equations and **complete closed-form symbolic matrices** ($\mathbf{A}, \mathbf{E}, \mathbf{D}, \mathbf{B}, \mathbf{C_{\mathrm{aero}}}$), paired with a font-size scaler, unified 2-page A4 PDF export, and a live copyable `.tex` code viewer.
 
 ## Numerical Methodology
 
@@ -158,15 +157,15 @@ The left control panel includes one-click preset buttons (**Step 1** through **S
 Applying Lagrange's equations to the assumed-modes cantilever wing yields the linear aeroelastic system:
 
 $$
-\mathbf{A}\ddot{\mathbf{q}} + \left(\rho V \mathbf{B} + \mathbf{D}\right)\dot{\mathbf{q}} + \left(\rho V^{2}\mathbf{C}_{\mathrm{aero}} + \mathbf{E}\right)\mathbf{q} = \mathbf{0}
+\mathbf{A}\ddot{\mathbf{q}} + \left(\rho V \mathbf{B} + \mathbf{D}\right)\dot{\mathbf{q}} + \left(\rho V^{2}\mathbf{C_{\mathrm{aero}}} + \mathbf{E}\right)\mathbf{q} = \mathbf{0}
 $$
 
-where $\mathbf{q}$ is the vector of generalized coordinates, $\mathbf{A}$ and $\mathbf{E}$ are the structural inertia and stiffness matrices, $\mathbf{D} = \alpha\mathbf{A} + \beta\mathbf{E}$ is the proportional structural damping matrix, and $\mathbf{B}$, $\mathbf{C}_{\mathrm{aero}}$ are the aerodynamic damping and stiffness matrices (with $\mathbf{C}_{\mathrm{eff}} = \rho V\mathbf{B} + \mathbf{D}$ and $\mathbf{K}_{\mathrm{eff}} = \rho V^2\mathbf{C}_{\mathrm{aero}} + \mathbf{E}$).
+where $\mathbf{q}$ is the vector of generalized coordinates, $\mathbf{A}$ and $\mathbf{E}$ are the structural inertia and stiffness matrices, $\mathbf{D} = \alpha\mathbf{A} + \beta\mathbf{E}$ is the proportional structural damping matrix, and $\mathbf{B}$, $\mathbf{C_{\mathrm{aero}}}$ are the aerodynamic damping and stiffness matrices (with $\mathbf{C_{\mathrm{eff}}} = \rho V\mathbf{B} + \mathbf{D}$ and $\mathbf{K_{\mathrm{eff}}} = \rho V^2\mathbf{C_{\mathrm{aero}}} + \mathbf{E}$).
 
 Rewritten in first-order state-space form with $\mathbf{x} = [\mathbf{q}^T, \dot{\mathbf{q}}^T]^T$:
 
 $$
-\dot{\mathbf{x}} = \mathbf{M}_{\mathrm{ss}}\mathbf{x}, \qquad \mathbf{M}_{\mathrm{ss}} = \begin{bmatrix} \mathbf{0} & \mathbf{I} \cr -\mathbf{A}^{-1}\mathbf{K}_{\mathrm{eff}} & -\mathbf{A}^{-1}\mathbf{C}_{\mathrm{eff}} \end{bmatrix}
+\dot{\mathbf{x}} = \mathbf{M_{\mathrm{ss}}}\mathbf{x}, \qquad \mathbf{M_{\mathrm{ss}}} = \begin{bmatrix} \mathbf{0} & \mathbf{I} \cr -\mathbf{A}^{-1}\mathbf{K_{\mathrm{eff}}} & -\mathbf{A}^{-1}\mathbf{C_{\mathrm{eff}}} \end{bmatrix}
 $$
 
 ### Assumed Mode Shapes & Span Definitions
@@ -200,10 +199,10 @@ $$
 $$
 
 $$
-\mathbf{C}_{\mathrm{aero}} = \frac{1}{2} c a \cos\Lambda \begin{bmatrix} 2\sin\Lambda\left(\dfrac{1}{4} - \dfrac{2r}{3} + \dfrac{r^2}{2}\right) & s_0\cos\Lambda\left(\dfrac{1}{4} - \dfrac{2r}{3} + \dfrac{r^2}{2}\right) \cr -2x_A\cos\Lambda\sin\Lambda\left(\dfrac{1}{3} - \dfrac{r}{2}\right) & -x_A s_0\cos^2\Lambda\left(\dfrac{1}{3} - \dfrac{r}{2}\right) \end{bmatrix}
+\mathbf{C_{\mathrm{aero}}} = \frac{1}{2} c a \cos\Lambda \begin{bmatrix} 2\sin\Lambda\left(\dfrac{1}{4} - \dfrac{2r}{3} + \dfrac{r^2}{2}\right) & s_0\cos\Lambda\left(\dfrac{1}{4} - \dfrac{2r}{3} + \dfrac{r^2}{2}\right) \cr -2x_A\cos\Lambda\sin\Lambda\left(\dfrac{1}{3} - \dfrac{r}{2}\right) & -x_A s_0\cos^2\Lambda\left(\dfrac{1}{3} - \dfrac{r}{2}\right) \end{bmatrix}
 $$
 
-At $\Lambda = 0^\circ$, $\mathbf{B}$ and $\mathbf{C}_{\mathrm{aero}}$ reduce exactly to the straight-wing formulation (Wright & Cooper, Ch. 10). The optional 3D finite-wing lift-curve slope applies Prandtl's correction $a_w = \frac{2\pi}{1 + 2/\mathrm{AR}}$.
+At $\Lambda = 0^\circ$, $\mathbf{B}$ and $\mathbf{C_{\mathrm{aero}}}$ reduce exactly to the straight-wing formulation (Wright & Cooper, Ch. 10). The optional 3D finite-wing lift-curve slope applies Prandtl's correction $a_w = \frac{2\pi}{1 + 2/\mathrm{AR}}$.
 
 ### Rayleigh Structural Damping
 
@@ -215,8 +214,8 @@ $$
 
 ### Divergence & Flutter Criteria
 
-* **Static Divergence ($V_D$):** First airspeed where $\det(\rho V^2 \mathbf{C}_{\mathrm{aero}} + \mathbf{E}) / \det(\mathbf{E})$ crosses zero from positive to negative, refined via linear interpolation.
-* **Dynamic Flutter ($V_F$):** From the complex eigenvalues $\lambda_k = \sigma_k + i\omega_k$, modal frequency and damping ratio are $f_k = \vert\omega_k\vert/(2\pi)$ and $\zeta_k = -100 \sigma_k / \vert\lambda_k\vert$. Flutter is identified at the first airspeed where an oscillatory mode ($f_k > 0.1~\mathrm{Hz}$) crosses $\zeta = 0\%$ from above (with a $10^{-6}\%$ round-off tolerance so undamped runs do not trigger false low-speed flutter). Any crossing with $V_F \ge V_D$ is discarded as physically unreachable past static failure.
+* **Static Divergence** ($V_D$): First airspeed where $\det(\rho V^2 \mathbf{C_{\mathrm{aero}}} + \mathbf{E}) / \det(\mathbf{E})$ crosses zero from positive to negative, refined via linear interpolation.
+* **Dynamic Flutter** ($V_F$): From the complex eigenvalues $\lambda_k = \sigma_k + i\omega_k$, modal frequency and damping ratio are $f_k = \vert\omega_k\vert/(2\pi)$ and $\zeta_k = -100 \sigma_k / \vert\lambda_k\vert$. Flutter is identified at the first airspeed where an oscillatory mode ($f_k > 0.1~\mathrm{Hz}$) crosses $\zeta = 0\%$ from above (with a $10^{-6}\%$ round-off tolerance so undamped runs do not trigger false low-speed flutter). Any crossing with $V_F \ge V_D$ is discarded as physically unreachable past static failure.
 
 ### Notation
 
