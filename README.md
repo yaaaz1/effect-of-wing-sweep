@@ -75,19 +75,19 @@ effect-of-wing-sweep/
 The wing is a uniform cantilever of chord $c$ with fixed root. For sweep angle $\Lambda$, the projected semi-span $s$ is held constant, so the planform area $S = 2sc$ does not change with sweep. The structural semi-span along the elastic axis is
 
 $$
-s_0 = \frac{s}{\cos\Lambda}, \qquad y = y_0 \cos\Lambda.
+s_0 = \frac{s}{\cos\Lambda} \qquad y = y_0 \cos\Lambda
 $$
 
 For the 2-DOF model the generalised coordinates are $\mathbf{q} = [q_b, q_t]^T$, with displacement field
 
 $$
-z(x, y_0, t) = \left(\frac{y_0}{s_0}\right)^2 q_b(t) + \left(\frac{y_0}{s_0}\right)(x - x_f)\, q_t(t),
+z(x, y_0, t) = \left(\frac{y_0}{s_0}\right)^2 q_b(t) + \left(\frac{y_0}{s_0}\right)(x - x_f) q_t(t)
 $$
 
 where $q_b$ is the wing-tip bending displacement and $q_t$ the wing-tip torsional rotation about the elastic axis. The effective incidence of each strip includes the bending slope:
 
 $$
-\alpha(y_0) = \theta_0 + \frac{y_0}{s_0}\, q_t \cos\Lambda + \frac{2y_0}{s_0^2}\, q_b \sin\Lambda.
+\alpha(y_0) = \theta_0 + \frac{y_0}{s_0} q_t \cos\Lambda + \frac{2y_0}{s_0^2} q_b \sin\Lambda
 $$
 
 ### Equations of motion
@@ -95,7 +95,7 @@ $$
 Lagrange's equations give
 
 $$
-\mathbf{A}\ddot{\mathbf{q}} + \left(\rho V \mathbf{B} + \mathbf{D}\right)\dot{\mathbf{q}} + \left(\rho V^2 \mathbf{C} + \mathbf{E}\right)\mathbf{q} = \mathbf{0},
+\mathbf{A}\ddot{\mathbf{q}} + \left(\rho V \mathbf{B} + \mathbf{D}\right)\dot{\mathbf{q}} + \left(\rho V^2 \mathbf{C} + \mathbf{E}\right)\mathbf{q} = \mathbf{0}
 $$
 
 where $\mathbf{A}$ is the inertia matrix, $\mathbf{E}$ the structural stiffness, $\mathbf{D}$ the structural damping and $\mathbf{B}$, $\mathbf{C}$ the aerodynamic damping and stiffness matrices. Structural damping is Rayleigh, $\mathbf{D} = \alpha\mathbf{A} + \beta\mathbf{E}$ (Wright and Cooper, 2015, Section 10.5.6), with modal damping ratios $\zeta_1 = \zeta_2 = 1\%$.
@@ -107,7 +107,7 @@ The inertia matrix is independent of sweep because $s$ is fixed. The stiffness m
 The second-order system is written in first-order form, $\dot{\mathbf{x}} = \mathbf{M}_{\text{ss}}\mathbf{x}$, with $\mathbf{x} = [\mathbf{q}^T, \dot{\mathbf{q}}^T]^T$. At each airspeed the eigenvalues $\lambda_j = \sigma_j \pm i\omega_j$ give the frequency and damping ratio of each mode:
 
 $$
-f_j = \frac{|\omega_j|}{2\pi}, \qquad \zeta_j = -\frac{\sigma_j}{\sqrt{\sigma_j^2 + \omega_j^2}}.
+f_j = \frac{|\omega_j|}{2\pi} \qquad \zeta_j = -\frac{\sigma_j}{\sqrt{\sigma_j^2 + \omega_j^2}}
 $$
 
 - **Flutter speed $V_F$:** the lowest airspeed at which the damping ratio of an oscillatory mode ($f > 0.1$ Hz) falls to zero.
@@ -122,7 +122,7 @@ Flutter is accepted only if $V_F < V_D$. Eigenvalues are tracked between consecu
 The swept-wing formulation is verified at $\Lambda = 0^\circ$, where it must reduce to the straight-wing model for identical input data. The analytical divergence speed of a straight rectangular wing with linear torsional deformation (Wright and Cooper, 2015, Section 7.2.1) provides an independent check:
 
 $$
-V_D = \sqrt{\frac{6\,GJ}{\rho\, c\, x_A\, a\, s^2}} = \sqrt{\frac{6 \times 1.98\times 10^6}{1.225 \times 2.0 \times 0.480 \times 2\pi \times 7.5^2}} = 169.06 \text{ m/s}.
+V_D = \sqrt{\frac{6\,GJ}{\rho\, c\, x_A\, a\, s^2}} = \sqrt{\frac{6 \times 1.98\times 10^6}{1.225 \times 2.0 \times 0.480 \times 2\pi \times 7.5^2}} = 169.06 \text{m/s}
 $$
 
 | Formulation | $f_1$ [Hz] | $f_2$ [Hz] | $V_D$ [m/s] | $V_F$ [m/s] |
@@ -169,7 +169,7 @@ These predictions should be read as trends rather than exact values, given the s
 The 2-DOF model restricts bending to the single quadratic shape $(y_0/s_0)^2$, which fixes the spanwise bending slope that drives bend-twist coupling. `swept_3dof.m` adds a cubic bending term $(y_0/s_0)^3$ with coordinate $q_{b2}$:
 
 $$
-z(x, y_0, t) = \left(\frac{y_0}{s_0}\right)^2 q_{b1}(t) + \left(\frac{y_0}{s_0}\right)^3 q_{b2}(t) + \left(\frac{y_0}{s_0}\right)(x - x_f)\, q_t(t).
+z(x, y_0, t) = \left(\frac{y_0}{s_0}\right)^2 q_{b1}(t) + \left(\frac{y_0}{s_0}\right)^3 q_{b2}(t) + \left(\frac{y_0}{s_0}\right)(x - x_f) q_t(t)
 $$
 
 The generalised coordinates become $\mathbf{q} = [q_{b1}, q_{b2}, q_t]^T$, the matrices are $3\times 3$ and the state-space system is $6\times 6$. The critical-speed criteria are unchanged.
