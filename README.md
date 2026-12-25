@@ -87,7 +87,7 @@ The two numerical formulations agree exactly, and the divergence speed matches t
 
 Different defensible assumptions lead to different results, and the interactive application is built to make that dependence visible.
 
-## Repository Structure
+## Repository structure
 
 ```text
 effect-of-wing-sweep/
@@ -98,7 +98,7 @@ effect-of-wing-sweep/
 │   ├── swept_3dof.txt
 │   └── dynamicapp.txt
 ├── future_updates/                        # Post-submission developments 
-│    └── PostSubmission_updates.md         # Update log and post-submission changelog
+│    └── PostSubmission_updates.md         # Changelog for changes after submission
 ├── standalone_scripts/
 │   ├── unswept.m                          # Straight-wing 2-DOF baseline (Λ = 0°)
 │   ├── swept_2dof.m                       # Swept-wing 2-DOF model (Λ ∈ [−30°, +30°])
