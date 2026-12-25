@@ -22,7 +22,7 @@ Wing sweep changes the coupling between bending and torsion, and therefore the s
 
 ## Results
 
-Speeds in m/s, with structural damping $\zeta = 1\%$. A dash means no flutter was found in the 1 to 250 m/s range.
+Speeds in m/s, with structural damping $\zeta = 1\\%$. A dash means no flutter was found in the 1 to 250 m/s range.
 
 | Model | Speed | −30° | −25° | −20° | −15° | −10° | −5° | 0° | +5° | +10° | +15° | +20° | +25° | +30° |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -40,7 +40,7 @@ These values indicate sweep trends rather than exact speeds, given the strip-the
 
 **Geometry.** The projected semi-span $s$ is held fixed, so the planform area $S = 2sc$ does not change with sweep. The structural semi-span along the elastic axis is $s_0 = s/\cos\Lambda$. For this untapered rectangular planform, the leading edge, quarter-chord and elastic axis are parallel and share the same sweep angle $\Lambda$.
 
-**Model.** The 2-DOF generalised coordinates are $\mathbf{q} = [q_b, q_t]^T$ (wing-tip bending and torsion). Lagrange's equations give
+**Model.** The 2-DOF generalised coordinates are $\mathbf{q} = [q_b, q_t]^T$ (wing-tip bending and torsion). Lagrange's equation give:
 
 $$
 \mathbf{A}\ddot{\mathbf{q}} + \left(\rho V \mathbf{B} + \mathbf{D}\right)\dot{\mathbf{q}} + \left(\rho V^2 \mathbf{C} + \mathbf{E}\right)\mathbf{q} = \mathbf{0}
@@ -77,13 +77,13 @@ The two numerical formulations agree exactly, and the divergence speed matches t
 
 ## Assumptions
 
-- **Wing geometry and airfoil**: rectangular cantilevered planform (fixed root, free tip) with a symmetric airfoil section.
-- **2D strip theory and lift slope**: independent 2-D aerodynamic sections with thin-airfoil slope $a = 2 \pi$ rad⁻¹; spanwise flow, inter-section coupling and 3-D finite-wing effects are neglected.
-- **Flow regime and speed range**: incompressible, subsonic flow, analysed up to a computational limit of 250 m/s.
-- **Linearised aerodynamics**: small, fixed initial incidence $\theta_0$; linear loads including the pitch-rate moment $M_{\dot\theta} = -1.2$.
-- **Linear structure and damping**: small linear-elastic deformations with Rayleigh structural damping ($\zeta = 1\\%$), giving linear inertia, stiffness and proportional damping matrices.
-- **Uniform, sweep-invariant structure**: mass and stiffness are uniform along the span and kept constant across sweep angles $\Lambda$.
-- **Assumed mode shapes**: 2-DOF with one bending and one torsion mode; 3-DOF with two bending and one torsion mode.
+- **Wing geometry and airfoil**: rectangular cantilevered planform (fixed root, free tip) with a symmetric airfoil section;
+- **2D strip theory and lift slope**: independent 2-D aerodynamic sections with thin-airfoil slope $a = 2 \pi$ rad⁻¹. Spanwise flow, inter-section coupling and 3-D finite-wing effects are neglected;
+- **Flow regime and speed range**: incompressible, subsonic flow, analysed up to a computational limit of 250 m/s;
+- **Linearised aerodynamics**: small, fixed initial incidence $\theta_0$. Linear loads including the pitch-rate moment $M_{\dot\theta} = -1.2$;
+- **Linear structure and damping**: small linear-elastic deformations with Rayleigh structural damping ($\zeta = 1\\%$), giving linear inertia, stiffness and proportional damping matrices;
+- **Uniform, sweep-invariant structure**: mass and stiffness are uniform along the span and kept constant across sweep angles $\Lambda$;
+- **Assumed mode shapes**: 2-DOF with one bending and one torsion mode, 3-DOF with two bending and one torsion mode.
 
 Different defensible assumptions lead to different results, and the interactive application is built to make that dependence visible.
 
@@ -111,8 +111,8 @@ effect-of-wing-sweep/
 
 ## Requirements
 
-- **MATLAB** R2019a or later. `matchpairs` is required by the interactive application.
-- **App Designer** UI components for `dynamicapp.m`.
+- **MATLAB** R2019a or later. `matchpairs` is required by the interactive application;
+- **App Designer** UI components for `dynamicapp.m`;
 - The standalone scripts need no additional toolboxes.
 
 ## Run it
