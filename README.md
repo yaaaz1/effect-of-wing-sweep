@@ -78,10 +78,10 @@ The two numerical formulations agree exactly, and the divergence speed matches t
 ## Assumptions
 
 - **Wing geometry and airfoil**: rectangular cantilevered planform (fixed root, free tip) with a symmetric airfoil section.
-- **2D strip theory and lift slope**: independent 2-D aerodynamic sections with thin-airfoil slope $a = 2\pi$ rad$^{-1}$; spanwise flow, inter-section coupling and 3-D finite-wing effects are neglected.
+- **2D strip theory and lift slope**: independent 2-D aerodynamic sections with thin-airfoil slope $a = 2 \pi$ rad⁻¹; spanwise flow, inter-section coupling and 3-D finite-wing effects are neglected.
 - **Flow regime and speed range**: incompressible, subsonic flow, analysed up to a computational limit of 250 m/s.
 - **Linearised aerodynamics**: small, fixed initial incidence $\theta_0$; linear loads including the pitch-rate moment $M_{\dot\theta} = -1.2$.
-- **Linear structure and damping**: small linear-elastic deformations with Rayleigh structural damping ($\zeta = 1\%$), giving linear inertia, stiffness and proportional damping matrices.
+- **Linear structure and damping**: small linear-elastic deformations with Rayleigh structural damping ($\zeta = 1\\%$), giving linear inertia, stiffness and proportional damping matrices.
 - **Uniform, sweep-invariant structure**: mass and stiffness are uniform along the span and kept constant across sweep angles $\Lambda$.
 - **Assumed mode shapes**: 2-DOF with one bending and one torsion mode; 3-DOF with two bending and one torsion mode.
 
