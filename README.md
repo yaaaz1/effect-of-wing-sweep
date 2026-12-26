@@ -67,13 +67,13 @@ $$
 V_D = \sqrt{\frac{6\\,GJ}{\rho\\, c\\, x_A\\, a\\, s^2}} = \sqrt{\frac{6 \times 1.98\times 10^6}{1.225 \times 2.0 \times 0.480 \times 2\pi \times 7.5^2}} = 169.06 \text{ m/s}
 $$
 
-| Formulation | <i>f</i><sub>1</sub> [Hz] | <i>f</i><sub>2</sub> [Hz] | <i>V</i><sub>D</sub> [m/s] |
-| :--- | :---: | :---: | :---: |
-| Straight-wing baseline (`unswept.m`) | 6.302 | 6.717 | 169.06 |
-| Swept model at Λ = 0° (`swept_2dof.m`) | 6.302 | 6.717 | 169.06 |
-| Analytical solution | 6.313 | 6.953 | 169.06 |
+| Formulation | <i>f</i><sub>1</sub> [Hz] | <i>f</i><sub>2</sub> [Hz] | <i>V</i><sub>D</sub> [m/s] | <i>V</i><sub>F</sub> [m/s] |
+| :--- | :---: | :---: | :---: | :---: |
+| Straight-wing baseline (`unswept.m`) | 6.302 | 6.717 | 169.06 | - |
+| Swept model at Λ = 0° (`swept_2dof.m`) | 6.302 | 6.717 | 169.06 | - |
+| Analytical solution | 6.313 | 6.953 | 169.06 | - |
 
-The two numerical formulations agree exactly, and the divergence speed matches the analytical value. The first frequency differs from the analytical value by 0.17%, the second by about 3.5%.
+The two numerical formulations agree exactly, and the divergence speed matches the analytical value. The first frequency differs from the analytical value by 0.17%, the second by about 3.5%. No flutter condition is identified.
 
 ## Assumptions
 
