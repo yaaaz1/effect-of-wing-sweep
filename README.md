@@ -67,13 +67,17 @@ $$
 V_D = \sqrt{\frac{6\\,GJ}{\rho\\, c\\, x_A\\, a\\, s^2}} = \sqrt{\frac{6 \times 1.98\times 10^6}{1.225 \times 2.0 \times 0.480 \times 2\pi \times 7.5^2}} = 169.06 \text{ m/s}
 $$
 
+<div align="center">
+    
 | Formulation | <i>f</i><sub>1</sub> [Hz] | <i>f</i><sub>2</sub> [Hz] | <i>V</i><sub>D</sub> [m/s] | <i>V</i><sub>F</sub> [m/s] |
 | :--- | :---: | :---: | :---: | :---: |
 | Straight-wing baseline (`unswept.m`) | 6.302 | 6.717 | 169.06 | - |
 | Swept model at Λ = 0° (`swept_2dof.m`) | 6.302 | 6.717 | 169.06 | - |
 | Analytical solution | 6.313 | 6.953 | 169.06 | - |
 
-The two numerical formulations agree exactly, and the divergence speed matches the analytical value. The first frequency differs from the analytical value by 0.17%, the second by about 3.5%. No flutter condition is identified.
+</div>
+
+The two numerical formulations agree exactly, and the divergence speed matches the analytical value. The first frequency differs from the analytical value by 0.17%, the second by about 3.5%. No flutter condition is identified. Note that `unswept.m` and `swept_2dof.m` share the same modelling assumptions, so agreement at $\Lambda = 0^\circ$ verifies the implementation's consistency, not an independent physical model.
 
 ## Assumptions
 
@@ -93,6 +97,7 @@ Different defensible assumptions lead to different results, and the interactive 
 effect-of-wing-sweep/
 ├── README.md
 ├── docs/                                  # Notes for each script and the application
+│   ├── README.txt                         # Overview of the folder
 │   ├── unswept.txt
 │   ├── swept_2dof.txt
 │   ├── swept_3dof.txt
@@ -111,7 +116,7 @@ effect-of-wing-sweep/
 
 ## Requirements
 
-- **MATLAB** R2019a or later. `matchpairs` is required by the interactive application;
+- **MATLAB** R2020a or later;
 - **App Designer** UI components for `dynamicapp.m`;
 - The standalone scripts need no additional toolboxes.
 
@@ -133,6 +138,9 @@ run('dynamicapp/base_code/FinalAeroelasticityCodeV5.m')
 ```
 
 Parameters are set in the block at the top of each script. Per-script notes are in `docs/`.
+
+**WARNING!**
+The standalone scripts begin with `clear; clc; close all`. Running them with `run()` clears your current workspace and closes open figures.
 
 ## References
 
