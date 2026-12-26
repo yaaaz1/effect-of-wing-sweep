@@ -11,12 +11,12 @@ The project pursues two objectives:
 - **2-DOF bending-torsion model** of a uniform, untapered cantilever wing with a clamped root;
 - **Validation** against the straight-wing formulation and the closed-form divergence speed at zero sweep;
 - **3-DOF extension** with an additional cubic bending shape, to test how sensitive the results are to the assumed mode shape;
-- **Interactive App Designer GUI** for 2- to 4-DOF analysis and side-by-side comparison of modeling assumptions. The 4-DOF option is implemented but not validated;
+- **Interactive App Designer GUI** for 2- to 4-DOF analysis and side-by-side comparison of modelling assumptions. The 4-DOF option is implemented but not validated;
 - **Plot export** as 300 dpi PNG, with optional vector SVG.
 
 ## The study in short
 
-Wing sweep changes the coupling between bending and torsion, and therefore the stability boundaries of a cantilevered wing. The project asks how forward and backward sweep move the divergence and flutter speeds and how much of that answer depends on the bending representation.
+**Wing sweep** changes the coupling between bending and torsion, thereby affecting the stability boundaries of a cantilevered wing. The project asks how forward and backward sweep move the divergence and flutter speeds and how much of that answer depends on the bending representation.
 
 **Key finding:** divergence is comparatively insensitive to the bending representation, whereas flutter is not. Flutter predictions therefore need a convergence check on the number of bending coordinates before they are used quantitatively.
 
