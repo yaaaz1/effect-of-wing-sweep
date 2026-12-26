@@ -40,7 +40,7 @@ These values indicate sweep trends rather than exact speeds, given the strip-the
 
 **Geometry.** The projected semi-span $s$ is held fixed, so the planform area $S = 2sc$ does not change with sweep. The structural semi-span along the elastic axis is $s_0 = s/\cos\Lambda$. For this untapered rectangular planform, the leading edge, quarter-chord and elastic axis are parallel and share the same sweep angle $\Lambda$.
 
-**Model.** The 2-DOF generalised coordinates are $\mathbf{q} = [q_b, q_t]^T$ (wing-tip bending and torsion). Lagrange's equation give:
+**Model.** The 2-DOF generalised coordinates are $\mathbf{q} = [q_b, q_t]^T$ (wing-tip bending and torsion). Lagrange's equation gives:
 
 $$
 \mathbf{A}\ddot{\mathbf{q}} + \left(\rho V \mathbf{B} + \mathbf{D}\right)\dot{\mathbf{q}} + \left(\rho V^2 \mathbf{C} + \mathbf{E}\right)\mathbf{q} = \mathbf{0}
@@ -137,6 +137,6 @@ Parameters are set in the block at the top of each script. Per-script notes are 
 ## References
 
 1. J. R. Wright and J. E. Cooper, *Introduction to Aircraft Aeroelasticity and Loads*, 2nd ed., Chichester, UK: John Wiley & Sons, 2015. Appendix G provides the MATLAB program on which the straight-wing model is based;
-2. F. Scabbia, *Structural Dynamics and Aeroelasticity*, lecture notes, Departement of Industrial Engineering, University of Padova, Padova, Italy, 2026.
+2. F. Scabbia, *Structural Dynamics and Aeroelasticity*, lecture notes, Department of Industrial Engineering, University of Padova, Padova, Italy, 2026.
 
 <sub>Developed for the *Structural Dynamics and Aeroelasticity* course, Master's Degree in Aerospace Engineering, University of Padova.</sub>
