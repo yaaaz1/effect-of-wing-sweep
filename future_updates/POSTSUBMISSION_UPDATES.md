@@ -1,12 +1,6 @@
 # Post-submission updates
 
-This directory is dedicated to updates, refinements, and further developments carried out after the official submission deadline of the project.
-
-## Purpose
-
-To preserve the integrity and exact commit timestamps of the officially submitted and graded deliverables, the main submission folders (including `dynamicapp/` and the original standalone analysis scripts) remain unchanged.
-
-Any subsequent code improvements, bug fixes, interface refinements, or extended aeroelastic modelling studies are maintained exclusively within this directory.
+This directory contains developments carried out after the official project submission deadline. To preserve the integrity and exact commit timestamps of the officially submitted and graded deliverables, the main submission folders (including `dynamicapp/` and the original standalone analysis scripts) remain unchanged. All subsequent improvements, refinements and additional analyses are kept separate from the original submission.
 
 ## Update log
 
