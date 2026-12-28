@@ -103,7 +103,7 @@ effect-of-wing-sweep/
 │   ├── swept_3dof.txt
 │   └── dynamicapp.txt
 ├── future_updates/                        # Post-submission developments 
-│    └── PostSubmission_updates.md         # Changelog for changes after submission
+│    └── POSTSUBSMISSION_UPDATES.md        # Changelog for changes after submission
 ├── standalone_scripts/
 │   ├── unswept.m                          # Straight-wing 2-DOF baseline (Λ = 0°)
 │   ├── swept_2dof.m                       # Swept-wing 2-DOF model (Λ ∈ [−30°, +30°])
@@ -150,6 +150,8 @@ The `future_updates/` folder contains developments made after the submission dea
  
 - `dynamicapp_web/`: browser version of the app, built with Streamlit. Run it with `python3 -m streamlit run dynamicapp_web.py` from inside the folder. See `dynamicapp_web/README.md` for details.
 - `dynamicapp_python_downloadable/`: desktop version of the app, built with Tkinter. Launch it with `start_dynamicapp_windows.bat` (Windows) or `start_dynamicapp_mac_linux.sh` (macOS and Linux).
+
+Each change is recorded in the [changelog](future_updates/POSTSUBMISSION_UPDATES.md). The web app's own usage guide is [`dynamicapp_web/README.md`](future_updates/dynamicapp_web/README.md).
 
 ## References
 
