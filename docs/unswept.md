@@ -20,3 +20,10 @@ Once the calculations are completed, the script generates two types of plots:
 Structural damping can be enabled or disabled through the `damping_Y_N` parameter. The aerodynamic damping formulation also includes the unsteady aerodynamic term $M_{\dot\theta} = -1.2$.
 
 > The script is limited to the straight-wing configuration: it does not investigate the effect of sweep angle or calculate critical flutter and divergence speeds.
+
+## Run it
+
+Open `unswept.m` directly in MATLAB and run the script.
+
+> **⚠ WARNING.**
+> The script begins with `clear`, `clc` and `close all`. Running it clears the current workspace and closes all open figures. Save any variables or figures you need before execution.
