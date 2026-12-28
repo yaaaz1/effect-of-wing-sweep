@@ -137,7 +137,7 @@ run('dynamicapp/dynamicapp.m')
 run('dynamicapp/base_code/FinalAeroelasticityCodeV5.m')
 ```
 
-Parameters are set in the block at the top of each script. Per-script notes are in `docs/`.
+Parameters are set in the block at the top of each script. Per-script notes are in [docs](docs/).
 
 **⚠ WARNING**
 
