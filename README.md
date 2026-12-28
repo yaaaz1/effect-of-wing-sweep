@@ -139,10 +139,9 @@ run('dynamicapp/base_code/FinalAeroelasticityCodeV5.m')
 
 Parameters are set in the block at the top of each script. Per-script notes are in [docs](docs/).
 
-**⚠ WARNING**
-
-- The standalone scripts and `FinalAeroelasticityCodeV5.m` begin with `clear`, `clc` and `close all`. Running them with `run()` clears your current workspace and closes open figures. Save any variables you need before running them;
-- `FinalAeroelasticityCodeV5.m` writes `workspace_export.txt` and the PNG/SVG figures into the current folder. Existing files with the same names are overwritten without confirmation. Move or rename previous results before running it again.
+> **⚠ WARNING**
+> - The standalone scripts and `FinalAeroelasticityCodeV5.m` begin with `clear`, `clc` and `close all`. Running them with `run()` clears your current workspace and closes open figures. Save any variables you need before running them;
+> - `FinalAeroelasticityCodeV5.m` writes `workspace_export.txt` and the PNG/SVG figures into the current folder. Existing files with the same names are overwritten without confirmation. Move or rename previous results before running it again.
 
 ## Post-submission updates
  
