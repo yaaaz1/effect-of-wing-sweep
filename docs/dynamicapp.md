@@ -1,7 +1,5 @@
 # Interactive swept-wing aeroelasticity application
 
-## Overview
-
 The [`dynamicapp.m`](../dynamicapp/dynamicapp.m) MATLAB App Designer application (v5) provides an interactive environment for analysing the aeroelastic stability of straight and swept wings under different modelling assumptions.
 
 The application extends the standalone analyses by supporting multiple assumed-shape formulations, configurable model parameters, interactive visualisation and export functionality. It supports 2-DOF, 3-DOF and 4-DOF models.
