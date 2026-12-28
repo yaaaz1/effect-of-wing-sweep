@@ -19,7 +19,7 @@ Once the calculations are completed, the script generates two types of plots:
 
 Structural damping can be enabled or disabled through the `damping_Y_N` parameter. The aerodynamic damping formulation also includes the unsteady aerodynamic term $M_{\dot\theta} = -1.2$.
 
-> The script is limited to the straight-wing configuration: it does not investigate the effect of sweep angle or calculate critical flutter and divergence speeds.
+**NOTE:** The script is limited to the straight-wing configuration. It does not investigate the effect of sweep angle or calculate critical flutter and divergence speeds.
 
 ## Run it
 
