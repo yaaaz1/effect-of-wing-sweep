@@ -11,7 +11,8 @@ The present study extends the original analysis by considering a broader sequenc
 - **Seven models** from 2 to 8 degrees of freedom, each step changing one coordinate count;
 - **Bending and torsion tested separately**, so each step shows the effect of one kind of coordinate;
 - **Speed plot against sweep angle**, with one curve per number of degrees of freedom;
-- **Table of the largest change** between successive models, printed at the end of the run and saved as CSV.
+- **Convergence results (`convergence_results.csv`)**, containing divergence and flutter speeds for all seven models and sweep angles;
+- **Successive-model differences (`convergence_diffs.csv`)**, containing the percentage changes in divergence and flutter speeds between consecutive models, for each sweep angle.
 
 ## Setup
 
@@ -48,7 +49,7 @@ The table reports the maximum percentage change in divergence ($V_D$) and flutte
 
 </div>
 
-The first step, adding a second bending coordinate (2 → 3 DOF), was already examined in the submitted analysis and produces the largest flutter change: the 2-DOF model predicts no flutter at zero sweep, although it does at $\pm 25^\circ$ and $\pm 30^\circ$. The second step, adding a second torsional coordinate (3 → 4 DOF), not previously covered, produces the largest divergence change (11.96%), corresponding to an 8.97% reduction at zero sweep (see `convergence_results.csv`). This shows that the 4-DOF model, with two bending and two torsional coordinates, is not yet converged in torsion, as adding a third torsional coordinate changes flutter speed by up to 1.57%. Although the 5 → 6 DOF step still produces a 0.93% change in flutter speed, all subsequent changes (6 → 7 and 7 → 8 DOF) remain below 0.1%, indicating that the predicted divergence and flutter speeds have effectively stabilised with further model enrichment within the adopted shape-function family.
+The first step, adding a second bending coordinate (2 → 3 DOF), was already examined in the submitted analysis and produces the largest flutter change: the 2-DOF model predicts no flutter at zero sweep, although it does at $\pm 25^\circ$ and $\pm 30^\circ$. The second step, adding a second torsional coordinate (3 → 4 DOF), not previously covered, produces the largest divergence change (11.96%), corresponding to an 8.97% reduction at zero sweep (see `convergence_diffs.csv`). This shows that the 4-DOF model, with two bending and two torsional coordinates, is not yet converged in torsion, as adding a third torsional coordinate changes flutter speed by up to 1.57%. Although the 5 → 6 DOF step still produces a 0.93% change in flutter speed, all subsequent changes (6 → 7 and 7 → 8 DOF) remain below 0.1%, indicating that the predicted divergence and flutter speeds have effectively stabilised with further model enrichment within the adopted shape-function family.
 
 ## Requirements
 
