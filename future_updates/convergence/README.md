@@ -18,7 +18,8 @@ The present study extends the original analysis by considering a broader sequenc
 Each model is written as $(n_b, n_t)$, the number of bending and torsion coordinates. Bending uses the shapes $u^2, \ldots, u^{n_b+1}$, and torsion uses $u, \ldots, u^{n_t}$, where $u = y_0/s_0$ is the dimensionless spanwise coordinate introduced to simplify the mathematical formulation. The number of degrees of freedom is $n_b + n_t$.
 
 The sequence changes one count per step, so each change can be attributed to one kind of coordinate:
-
+<div align="center">
+  
 | Step | Change | DOF |
 | :--- | :--- | :---: |
 | (1,1) → (2,1) | bending, 1 → 2 | 2 → 3 |
@@ -27,14 +28,16 @@ The sequence changes one count per step, so each change can be attributed to one
 | (2,3) → (3,3) | bending, 2 → 3 | 5 → 6 |
 | (3,3) → (3,4) | torsion, 3 → 4 | 6 → 7 |
 | (3,4) → (4,4) | bending, 3 → 4 | 7 → 8 |
+</div>
+The (1,1) model is the 2-DOF baseline of the original project. Quadrature uses 12 Gauss-Legendre points and the speeds are searched from 1 to 250 m/s in steps of 0.1 m/s.
 
-The (1,1) model is the 2-DOF baseline of the report. Quadrature uses 12 Gauss-Legendre points and the speeds are searched from 1 to 250 m/s in steps of 0.1 m/s.
+## Results and interpretation
 
-## Results
+The table reports the maximum percentage change in divergence ($V_D$) and flutter ($V_F$) speeds between successive models, over sweep angles from $-30^\circ$ to $+30^\circ$.
 
-The table gives the largest change between successive models, over sweep angles from $-30^\circ$ to $+30^\circ$.
+<div align="center">
 
-| Step | max change in $V_D$ [%] | max change in $V_F$ [%] |
+| Step | max change in <i>V</i><sub>D</sub> [%] | max change in <i>V</i><sub>F</sub> [%] |
 | :--- | :---: | :---: |
 | (1,1) → (2,1) | 3.60 | 53.12 |
 | (2,1) → (2,2) | 11.96 | 24.63 |
@@ -43,12 +46,16 @@ The table gives the largest change between successive models, over sweep angles 
 | (3,3) → (3,4) | 0.02 | 0.01 |
 | (3,4) → (4,4) | 0.00 | 0.09 |
 
-## Reading the results
+</div>
 
-- **Bending, 2 → 3 coordinates (first step).** This is the step the report already studied. Flutter changes most here. At zero sweep the 2-DOF model finds no flutter, although it does find flutter at $\pm 25^\circ$ and $\pm 30^\circ$.
-- **Torsion, 1 → 2 coordinates (second step).** This is the largest change in divergence: at zero sweep the divergence speed falls by about 9%. The report did not test this step.
-- **From 6 DOF on.** Every change is below 0.1%.
-- **The 4-DOF model** with two bending and two torsion coordinates is not converged in torsion. A third torsion coordinate changes the flutter speed by up to 1.6%.
+The first step, adding a second bending coordinate (2 → 3 DOF), was already examined in the submitted analysis and produces the largest flutter change: the 2-DOF model predicts no flutter at zero sweep, although it does at $\pm 25^\circ$ and $\pm 30^\circ$. The second step, adding a second torsional coordinate (3 → 4 DOF), not previously covered, produces the largest divergence change (11.96%), corresponding to an 8.97% reduction at zero sweep (see `convergence_results.csv`). This shows that the 4-DOF model, with two bending and two torsional coordinates, is not yet converged in torsion, as adding a third torsional coordinate changes flutter speed by up to 1.57%. Although the 5 → 6 DOF step still produces a 0.93% change in flutter speed, all subsequent changes (6 → 7 and 7 → 8 DOF) remain below 0.1%, indicating that the predicted divergence and flutter speeds have effectively stabilised with further model enrichment within the adopted shape-function family.
+
+## Requirements
+
+- MATLAB R2019a or later.
+- Statistics and Machine Learning Toolbox.
+
+No external input files are required. The script generates the convergence results, CSV files and plots automatically.
 
 ## Run it
 
@@ -64,5 +71,13 @@ The CSV files list every speed for every model and angle, and the percentage cha
 
 ## Limitations
 
-- The reference used for the error estimates is the richest model, $(4,4)$. It is not the exact solution, and the data alone cannot show that the sequence has converged.
+- The reference used for the error estimates is the richest model $(4,4)$. It is not the exact solution and the data alone cannot show that the sequence has converged;
 - All shape functions are powers of $u$. Convergence within this family does not show that the shapes are physically correct.
+
+## References
+
+1. J. R. Wright and J. E. Cooper, *Introduction to Aircraft Aeroelasticity and Loads*, 2nd ed., Chichester, UK: John Wiley & Sons, 2015;
+
+2. F. Scabbia, *Structural Dynamics and Aeroelasticity*, lecture notes, Department of Industrial Engineering, University of Padova, Padova, Italy, 2026;
+
+3. G. H. Golub and J. H. Welsch, "Calculation of Gauss Quadrature Rules," *Mathematics of Computation*, vol. 23, no. 106, pp. 221–230, 1969.
