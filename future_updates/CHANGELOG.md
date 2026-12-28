@@ -1,6 +1,6 @@
 # Post-submission changelog
 
-This changelog provides a chronological record of the developments introduced after the official project submission deadline. Each entry identifies the corresponding folder, the contributor(s) involved and a brief description of the work carried out.
+This changelog provides a chronological record of the developments introduced after the official project submission deadline (23 December 2026 at 11:00 pm CET). Each entry identifies the corresponding folder, the contributor(s) involved and a brief description of the work carried out.
 
 The original submitted deliverables remain unchanged and are therefore not included in this log.
 
