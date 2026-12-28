@@ -144,13 +144,15 @@ Parameters are set in the block at the top of each script. Per-script notes are 
 > - `FinalAeroelasticityCodeV5.m` writes `workspace_export.txt` and the PNG/SVG figures into the current folder. Existing files with the same names are overwritten without confirmation. Move or rename previous results before running it again.
 
 ## Post-submission updates
- 
-The `future_updates/` folder contains developments made after the submission deadline. The graded folders (`dynamicapp/` and `standalone_scripts/`) are kept frozen as submitted.
- 
-- `dynamicapp_web/`: browser version of the app, built with Streamlit. Run it with `python3 -m streamlit run dynamicapp_web.py` from inside the folder. See `dynamicapp_web/README.md` for details.
-- `dynamicapp_python_downloadable/`: desktop version of the app, built with Tkinter. Launch it with `start_dynamicapp_windows.bat` (Windows) or `start_dynamicapp_mac_linux.sh` (macOS and Linux).
 
-Each change is recorded in the [changelog](future_updates/POSTSUBMISSION_UPDATES.md). The web app's own usage guide is [`dynamicapp_web/README.md`](future_updates/dynamicapp_web/README.md).
+Additional developments have been carried out after the official submission deadline. The original graded deliverables (`dynamicapp/` and `standalone_scripts/`) remain unchanged.
+
+These developments are kept separate in [`future_updates/`](future_updates/), which currently contains:
+
+- Further development of the `dynamicapp.m` through an interactive Streamlit-based web application;
+- An extended aeroelastic convergence study, investigating the influence of additional bending and torsional coordinates on predicted divergence and flutter speeds.
+
+A detailed record of these developments, including contributors and dates, is available in the [post-submission changelog](future_updates/POSTSUBMISSION_UPDATES.md).
 
 ## References
 
