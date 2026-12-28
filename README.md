@@ -144,6 +144,13 @@ Parameters are set in the block at the top of each script. Per-script notes are 
 - The standalone scripts and `FinalAeroelasticityCodeV5.m` begin with `clear`, `clc` and `close all`. Running them with `run()` clears your current workspace and closes open figures. Save any variables you need before running them;
 - `FinalAeroelasticityCodeV5.m` writes `workspace_export.txt` and the PNG/SVG figures into the current folder. Existing files with the same names are overwritten without confirmation. Move or rename previous results before running it again.
 
+## Post-submission updates
+ 
+The `future_updates/` folder contains developments made after the submission deadline. The graded folders (`dynamicapp/` and `standalone_scripts/`) are kept frozen as submitted.
+ 
+- `dynamicapp_web/`: browser version of the app, built with Streamlit. Run it with `python3 -m streamlit run dynamicapp_web.py` from inside the folder. See `dynamicapp_web/README.md` for details.
+- `dynamicapp_python_downloadable/`: desktop version of the app, built with Tkinter. Launch it with `start_dynamicapp_windows.bat` (Windows) or `start_dynamicapp_mac_linux.sh` (macOS and Linux).
+
 ## References
 
 1. J. R. Wright and J. E. Cooper, *Introduction to Aircraft Aeroelasticity and Loads*, 2nd ed., Chichester, UK: John Wiley & Sons, 2015. Appendix G provides the MATLAB program on which the straight-wing model is based;
