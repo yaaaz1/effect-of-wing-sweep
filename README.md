@@ -1,6 +1,6 @@
 # Effect of wing sweep on divergence and flutter speeds
 
-MATLAB framework for the aeroelastic stability analysis of straight and swept wings. It computes static divergence and dynamic flutter speeds for sweep angles from $-30^\circ$ to $+30^\circ$ in $5^\circ$ steps, using reduced-order bending-torsion models with explicitly stated assumptions. Positive angles denote backward sweep and negative angles denote forward sweep. The projected semi-span $s$ is held constant across all angles, so the planform area is the same for every configuration and the comparison isolates the effect of sweep itself.
+Computational framework for the aeroelastic stability analysis of straight and swept wings. It computes static divergence and dynamic flutter speeds for sweep angles from $-30^\circ$ to $+30^\circ$ in $5^\circ$ steps, using reduced-order bending-torsion models with explicitly stated assumptions. Positive angles denote backward sweep and negative angles denote forward sweep. The projected semi-span $s$ is held constant across all angles, so the planform area is the same for every configuration and the comparison isolates the effect of sweep itself.
 
 The project pursues two objectives:
 - **Primary**: quantify how sweep changes divergence and flutter speeds for a cantilevered wing whose structural parameters are held constant across sweep angles;
