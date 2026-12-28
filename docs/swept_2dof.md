@@ -25,3 +25,10 @@ Three types of plots are also produced:
 The script uses a fixed projected semi-span $s$, with the structural length defined as $s_0 = s / \cos(\Lambda)$, where $Λ$ is the sweep angle.
 
 Structural damping can be enabled or disabled through the `damping_Y_N` parameter. The aerodynamic damping formulation also includes the unsteady aerodynamic term $M_{\dot\theta} = -1.2$.
+
+## Run it
+
+Open `swept_2dof.m` directly in MATLAB and run the script.
+
+> **⚠ WARNING.**
+> The script begins with `clear`, `clc` and `close all`. Running it clears the current workspace and closes all open figures. Save any variables or figures you need before execution.
