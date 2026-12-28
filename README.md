@@ -96,19 +96,20 @@ Different defensible assumptions lead to different results, and the interactive 
 ```text
 effect-of-wing-sweep/
 ├── README.md
-├── docs/                                  # Notes for each script and the application
-│   ├── README.txt                         # Overview of the folder
-│   ├── unswept.txt
-│   ├── swept_2dof.txt
-│   ├── swept_3dof.txt
-│   └── dynamicapp.txt
-├── future_updates/                        # Post-submission developments 
-│    ├── POSTSUBSMISSION_UPDATES.md        # Changelog for changes after submission
-│    └── .../                              # Folder for each individual development
+├── docs/                                  # Documentation for the scripts and application
+│   ├── README.md                          # General overview of the documentation
+│   ├── unswept.md                         # Documentation for unswept.m
+│   ├── swept_2dof.md                      # Documentation for swept_2dof.m
+│   ├── swept_3dof.md                      # Documentation for swept_3dof.m
+│   └── dynamicapp.md                      # Documentation for dynamicapp.m
+├── future_updates/                        
+│   ├── README.md                          # Overview and organisation of future developments
+│   ├── CHANGELOG.md                       # Chronological record of post-submission updates
+│   └── .../                               # Individual folders for future developments
 ├── standalone_scripts/
 │   ├── unswept.m                          # Straight-wing 2-DOF baseline (Λ = 0°)
 │   ├── swept_2dof.m                       # Swept-wing 2-DOF model (Λ ∈ [−30°, +30°])
-│   └── swept_3dof.m                       # Swept-wing 3-DOF model
+│   └── swept_3dof.m                       # Swept-wing 3-DOF model (Λ ∈ [−30°, +30°])
 └── dynamicapp/
     ├── dynamicapp.m                       # Interactive App Designer GUI (v5)
     └── base_code/
@@ -146,9 +147,8 @@ Parameters are set in the block at the top of each script. Per-script notes are 
 
 ## Post-submission updates
 
-Additional developments have been carried out after the official submission deadline and are documented separately in [`future_updates/`](future_updates/). This keeps the original graded deliverables (`dynamicapp/` and `standalone_scripts/`) unchanged.
+Any developments carried out after the official submission deadline will be documented separately in [`future_updates/`](future_updates/). This will keep the original graded deliverables (`dynamicapp/` and `standalone_scripts/`) unchanged.
 
-A detailed record of these developments, including contributors and dates, is available in the [post-submission changelog](future_updates/POSTSUBMISSION_UPDATES.md).
 ## References
 
 1. J. R. Wright and J. E. Cooper, *Introduction to Aircraft Aeroelasticity and Loads*, 2nd ed., Chichester, UK: John Wiley & Sons, 2015. Appendix G provides the MATLAB program on which the straight-wing model is based;
