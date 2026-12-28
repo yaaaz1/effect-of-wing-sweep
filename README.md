@@ -145,15 +145,9 @@ Parameters are set in the block at the top of each script. Per-script notes are 
 
 ## Post-submission updates
 
-Additional developments have been carried out after the official submission deadline. The original graded deliverables (`dynamicapp/` and `standalone_scripts/`) remain unchanged.
-
-These developments are kept separate in [`future_updates/`](future_updates/), which currently contains:
-
-- Further development of the `dynamicapp.m` through an interactive Streamlit-based web application;
-- An extended aeroelastic convergence study, investigating the influence of additional bending and torsional coordinates on predicted divergence and flutter speeds.
+Additional developments have been carried out after the official submission deadline and are documented separately in [`future_updates/`](future_updates/). This keeps the original graded deliverables (`dynamicapp/` and `standalone_scripts/`) unchanged.
 
 A detailed record of these developments, including contributors and dates, is available in the [post-submission changelog](future_updates/POSTSUBMISSION_UPDATES.md).
-
 ## References
 
 1. J. R. Wright and J. E. Cooper, *Introduction to Aircraft Aeroelasticity and Loads*, 2nd ed., Chichester, UK: John Wiley & Sons, 2015. Appendix G provides the MATLAB program on which the straight-wing model is based;
