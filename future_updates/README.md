@@ -1,6 +1,6 @@
 # Post-submission developments
 
-This directory is intended to collect any developments carried out after the official project submission deadline.
+This directory is intended to collect any developments carried out after the official project submission deadline (23 December 2026 at 11:00 pm CET).
 
 Should further developments be introduced, each will be organised in a dedicated subdirectory containing the relevant source files, documentation and supplementary materials.
 
