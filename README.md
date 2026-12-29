@@ -151,7 +151,7 @@ Any developments carried out after the official submission deadline will be docu
 
 ## References
 
-1. J. R. Wright and J. E. Cooper, *Introduction to Aircraft Aeroelasticity and Loads*, 2nd ed., Chichester, UK: John Wiley & Sons, 2015. Appendix G provides the MATLAB program on which the straight-wing model is based;
+1. J. R. Wright and J. E. Cooper, *Introduction to Aircraft Aeroelasticity and Loads*, 2nd ed., Chichester, UK: John Wiley & Sons, 2015. The MATLAB programme `Prg_G1_Calcs.m` (Appendix G) is used as the reference for the implementation of the straight-wing aeroelastic model;
 2. F. Scabbia, *Structural Dynamics and Aeroelasticity*, lecture notes, Department of Industrial Engineering, University of Padova, Padova, Italy, 2026.
 
 <sub>Developed for the *Structural Dynamics and Aeroelasticity* course, Master's Degree in Aerospace Engineering, University of Padova.</sub>
