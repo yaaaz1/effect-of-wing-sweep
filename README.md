@@ -159,7 +159,12 @@ Per-script notes are in [docs](docs/).
 
 ## Post-submission updates
 
-Any developments carried out after the official submission deadline will be documented separately in [`future_updates/`](future_updates/). This will keep the original graded deliverables (`dynamicapp/` and `standalone_scripts/`) unchanged.
+Developments carried out after the submission deadline are kept in [`future_updates/`](future_updates/), so the graded deliverables (`dynamicapp/` and `standalone_scripts/`) remain unchanged. The [changelog](future_updates/CHANGELOG.md) records each extension, with dates and contributors.
+
+Two extensions are currently included:
+
+- **Web and desktop ports** ([`webapp_developement/`](future_updates/webapp_developement/)): Python versions of `dynamicapp.m`, available as an [interactive web application](https://dynamicapp-aeroelasticity-pylaunchable.streamlit.app/) and as a downloadable desktop application;
+- **Convergence study** ([`convergence/`](future_updates/convergence/)): analysis of how the predicted critical speeds change as the number of bending and torsion coordinates increases.
 
 ## References
 
