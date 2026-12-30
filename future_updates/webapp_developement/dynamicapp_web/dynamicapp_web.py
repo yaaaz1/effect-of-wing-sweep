@@ -12,13 +12,14 @@ Features:
   - Linear interpolation for V_div and V_flu, undamped noise guard
     (f > 0.1 Hz, tol_damp = 1e-6 %), and post-divergence flutter rejection
 - Opens directly at Step 2 (2-DoF, Unsteady Mthetadot = -1.2, 2D 2*pi, z = 1%)
-- Automatic Light/Dark theme detection with seamless dark-mode SVG plots
-- 5-Tab Web Interface:
-  1. Critical Speeds vs Sweep
-  2. Frequency vs Speed (V-f)
-  3. Damping Ratio vs Speed (V-g)
-  4. Assumptions & Trade-offs (boxed cards with light-blue ACTIVE highlights)
-  5. Formulas & Matrices (crisp native LaTeX cards + 2-page A4 vector PDF + .tex)
+- Automatic Light/Dark theme detection with seamless dark-mode SVG plots & GIFs
+- 6-Tab Web Interface:
+  0. Basics: Flutter & Divergence (course-grounded intro + animated GIFs + diagrams)
+  1. Critical Speeds vs Sweep (with expandable interpretation & prediction guide)
+  2. Frequency vs Speed (V-f) (with expandable interpretation & prediction guide)
+  3. Damping Ratio vs Speed (V-g) (with expandable interpretation & prediction guide)
+  4. Assumptions & Trade-offs (with expandable guide + boxed ACTIVE cards)
+  5. Formulas & Matrices (with expandable guide + live LaTeX + 2-page A4 PDF + .tex)
 - Cached solver (@st.cache_data) for instant tab/slider/color/legend updates
 - Browser download buttons for single plots, 2-page A4 PDF, .tex, .txt,
   Export All (ZIP), and Batch Export All 4 Steps (ZIP)
@@ -34,6 +35,7 @@ Deploy free from GitHub:
 
 from __future__ import annotations
 
+import base64
 import html
 import io
 import re
@@ -48,14 +50,16 @@ from scipy.optimize import linear_sum_assignment
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.figure import Figure
+from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.backends.backend_pdf import PdfPages
-from matplotlib.patches import Rectangle
+from matplotlib.figure import Figure
+from matplotlib.patches import FancyArrowPatch, Polygon, Rectangle
 
 from PIL import Image
 import streamlit as st
 
 ICON_PATH = Path(__file__).parent / "logo.png"
+LOCAL_FLUTTER_GIF = Path(__file__).parent / "flutter.gif"
 
 # Thread lock for Matplotlib's non-thread-safe mathtext/SVG parser
 _MPL_LOCK = threading.Lock()
@@ -94,7 +98,7 @@ st.set_page_config(
 
 
 def inject_theme_css(dark: bool) -> None:
-    """Apply matching light or dark CSS for custom banners, assumption cards, and pills."""
+    """Apply matching light or dark CSS for custom banners, cards, and GIFs."""
     if dark:
         css = """
         <style>
@@ -109,6 +113,44 @@ def inject_theme_css(dark: bool) -> None:
                 width: 100%;
                 height: auto;
                 display: block;
+            }
+            .gif-frame {
+                width: 100%;
+                border-radius: 8px;
+                border: 1px solid #323238;
+                display: block;
+            }
+            .gif-caption {
+                color: #a1a1aa;
+                font-size: 0.84rem;
+                margin-top: 6px;
+                margin-bottom: 10px;
+                line-height: 1.4;
+            }
+            .basics-card {
+                background: #1c1c1f;
+                border: 1px solid #323238;
+                border-radius: 9px;
+                padding: 14px 16px;
+                margin-bottom: 12px;
+                color: #e4e4e7;
+                font-size: 0.94rem;
+                line-height: 1.55;
+            }
+            .basics-card.flutter {
+                border-left: 5px solid #f87171;
+            }
+            .basics-card.divergence {
+                border-left: 5px solid #60a5fa;
+            }
+            .basics-card.why {
+                border-left: 5px solid #4ade80;
+            }
+            .basics-title {
+                font-weight: 700;
+                font-size: 1.06rem;
+                margin-bottom: 6px;
+                color: #f4f4f5;
             }
             .active-banner {
                 background: linear-gradient(135deg, #172554 0%, #1c2230 100%);
@@ -212,6 +254,48 @@ def inject_theme_css(dark: bool) -> None:
                 width: 100%;
                 height: auto;
                 display: block;
+            }
+            .gif-frame {
+                width: 100%;
+                border-radius: 8px;
+                border: 1px solid #cbd5e1;
+                display: block;
+            }
+            .gif-caption {
+                color: #475569;
+                font-size: 0.84rem;
+                margin-top: 6px;
+                margin-bottom: 10px;
+                line-height: 1.4;
+            }
+            .basics-card {
+                background: #ffffff;
+                border: 1px solid #cbd5e1;
+                border-radius: 9px;
+                padding: 14px 16px;
+                margin-bottom: 12px;
+                color: #0f172a;
+                font-size: 0.94rem;
+                line-height: 1.55;
+                box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+            }
+            .basics-card.flutter {
+                border-left: 5px solid #dc2626;
+                background: #fffafa;
+            }
+            .basics-card.divergence {
+                border-left: 5px solid #2563eb;
+                background: #f8fbff;
+            }
+            .basics-card.why {
+                border-left: 5px solid #16a34a;
+                background: #f7fdf9;
+            }
+            .basics-title {
+                font-weight: 700;
+                font-size: 1.06rem;
+                margin-bottom: 6px;
+                color: #0f2a5e;
             }
             .active-banner {
                 background: linear-gradient(135deg, #eef5ff 0%, #f8fbff 100%);
@@ -718,7 +802,429 @@ def run_cached_simulation(
 
 
 # ==============================================================================
-# 4. PLOTTING & EXPORT HELPERS
+# 4. BASICS TAB ANIMATED GIFS & COURSE-BASED CONCEPT VISUALS
+# ==============================================================================
+def _naca_airfoil_coords(chord: float = 1.0, ea_frac: float = 0.45, n_pts: int = 50):
+    """Return symmetric NACA 0014 airfoil (x, y) centered on the elastic axis (EA)."""
+    beta = np.linspace(0.0, np.pi, n_pts)
+    xc = 0.5 * (1.0 - np.cos(beta))
+    yt = 5.0 * 0.14 * (
+        0.2969 * np.sqrt(np.maximum(xc, 0.0))
+        - 0.1260 * xc
+        - 0.3516 * xc**2
+        + 0.2843 * xc**3
+        - 0.1015 * xc**4
+    )
+    x_upper = (xc - ea_frac) * chord
+    y_upper = yt * chord
+    x_lower = (xc[::-1] - ea_frac) * chord
+    y_lower = -yt[::-1] * chord
+    return np.concatenate([x_upper, x_lower]), np.concatenate([y_upper, y_lower])
+
+
+def _transform_airfoil(x0, y0, heave: float, pitch_rad: float):
+    """Rotate airfoil nose-up by pitch_rad about EA (0, 0) and shift vertically by heave."""
+    # Positive pitch_rad = leading edge (x < 0) moves UP, trailing edge (x > 0) moves DOWN
+    cp, sp = np.cos(-pitch_rad), np.sin(-pitch_rad)
+    xr = x0 * cp - y0 * sp
+    yr = x0 * sp + y0 * cp + heave
+    return xr, yr
+
+
+@st.cache_data(show_spinner=False)
+def build_flutter_gif_bytes(dark: bool) -> bytes:
+    """Generate an animated GIF of coupled bending-torsion flutter (cross-section + time history)."""
+    bg = "#16181e" if dark else "#ffffff"
+    panel_bg = "#1e2129" if dark else "#f8fafc"
+    fg = "#f1f5f9" if dark else "#0f172a"
+    muted = "#94a3b8" if dark else "#64748b"
+    foil_fill = "#3b82f6" if dark else "#2563eb"
+    foil_edge = "#bfdbfe" if dark else "#1e3a8a"
+    red_col = "#f87171" if dark else "#dc2626"
+    amber_col = "#fbbf24" if dark else "#d97706"
+
+    x_base, y_base = _naca_airfoil_coords(chord=1.25, ea_frac=0.48)
+    ac_x0 = (0.25 - 0.48) * 1.25  # AC ahead of EA
+
+    t_full = np.linspace(0.0, 4.0 * np.pi, 180)
+    # Negatively damped self-excited oscillation (Re(lambda) > 0, Im(lambda) != 0)
+    env_full = 0.085 * np.exp(0.145 * t_full)
+    h_full = env_full * np.sin(2.5 * t_full)
+    th_full = 0.62 * env_full * np.sin(2.5 * t_full - 0.45 * np.pi)
+
+    frame_indices = np.linspace(0, len(t_full) - 1, 34, dtype=int)
+    frames: list[Image.Image] = []
+
+    with _MPL_LOCK:
+        for idx in frame_indices:
+            fig = Figure(figsize=(7.6, 3.2), dpi=105, facecolor=bg)
+            canvas = FigureCanvasAgg(fig)
+            ax1 = fig.add_subplot(1, 2, 1, facecolor=panel_bg)
+            ax2 = fig.add_subplot(1, 2, 2, facecolor=panel_bg)
+
+            t_now = t_full[idx]
+            h_now = h_full[idx]
+            th_now = th_full[idx]
+
+            # Left panel: Airfoil cross-section oscillating in heave + pitch
+            for y_arr in (-0.55, 0.0, 0.55):
+                ax1.annotate(
+                    "", xy=(-0.78, y_arr), xytext=(-1.18, y_arr),
+                    arrowprops=dict(arrowstyle="->", color=muted, lw=1.1, alpha=0.65),
+                )
+            ax1.text(-1.17, 0.72, "Airflow V > V_flu", color=muted, fontsize=8.2, fontweight="bold")
+
+            # Equilibrium reference dashed line
+            ax1.axhline(0.0, color=muted, linestyle=":", linewidth=0.9, alpha=0.6)
+            ax1.plot([0.0, 0.0], [-0.95, h_now], color=muted, linestyle="--", linewidth=0.9, alpha=0.7)
+
+            xr, yr = _transform_airfoil(x_base, y_base, h_now, th_now)
+            ax1.fill(xr, yr, facecolor=foil_fill, edgecolor=foil_edge, alpha=0.78, linewidth=1.4)
+
+            # EA and AC markers
+            ac_xr, ac_yr = _transform_airfoil(np.array([ac_x0]), np.array([0.0]), h_now, th_now)
+            ax1.plot(0.0, h_now, "o", color=amber_col, markersize=5.5, label="EA (elastic axis)")
+            ax1.plot(ac_xr[0], ac_yr[0], "s", color=red_col, markersize=5.0, label="AC (aero centre)")
+
+            ax1.set_xlim(-1.25, 0.95)
+            ax1.set_ylim(-0.98, 0.98)
+            ax1.set_aspect("equal", adjustable="box")
+            ax1.set_xticks([])
+            ax1.set_yticks([])
+            for sp in ax1.spines.values():
+                sp.set_color(muted)
+                sp.set_alpha(0.35)
+            ax1.set_title("Coupled Bending + Torsion Flutter", color=fg, fontsize=9.6, fontweight="bold")
+            leg1 = ax1.legend(loc="lower right", fontsize=7.0, framealpha=0.85)
+            leg1.get_frame().set_facecolor(bg)
+            leg1.get_frame().set_edgecolor(muted)
+            for txt in leg1.get_texts():
+                txt.set_color(fg)
+
+            # Right panel: Growing time-history trace
+            ax2.axhline(0.0, color=muted, linewidth=0.8, alpha=0.5)
+            ax2.plot(t_full, h_full, color=muted, alpha=0.22, linewidth=1.0)
+            ax2.plot(t_full[: idx + 1], h_full[: idx + 1], color=red_col, linewidth=1.8, label="Heave h(t)")
+            ax2.plot(t_full[: idx + 1], th_full[: idx + 1], color=amber_col, linewidth=1.3, linestyle="--", label="Pitch θ(t)")
+            ax2.plot(t_now, h_now, "o", color=red_col, markersize=5.5)
+            ax2.set_xlim(0.0, t_full[-1])
+            ax2.set_ylim(-0.68, 0.68)
+            ax2.set_xlabel("Time t", color=fg, fontsize=8.5)
+            ax2.set_ylabel("Amplitude", color=fg, fontsize=8.5)
+            ax2.set_xticks([])
+            ax2.set_yticks([])
+            ax2.grid(True, color=muted, alpha=0.18)
+            for sp in ax2.spines.values():
+                sp.set_color(muted)
+                sp.set_alpha(0.35)
+            ax2.set_title("Growing Oscillations (Re(λ)>0, Im(λ)≠0)", color=fg, fontsize=9.4, fontweight="bold")
+            leg2 = ax2.legend(loc="upper left", fontsize=7.3, framealpha=0.85)
+            leg2.get_frame().set_facecolor(bg)
+            leg2.get_frame().set_edgecolor(muted)
+            for txt in leg2.get_texts():
+                txt.set_color(fg)
+
+            fig.tight_layout(pad=1.0)
+            canvas.draw()
+            rgba = np.asarray(canvas.buffer_rgba())
+            frames.append(Image.fromarray(rgba).convert("RGB"))
+
+    buf = io.BytesIO()
+    frames[0].save(
+        buf,
+        format="GIF",
+        save_all=True,
+        append_images=frames[1:],
+        duration=85,
+        loop=0,
+        optimize=True,
+    )
+    buf.seek(0)
+    return buf.getvalue()
+
+
+@st.cache_data(show_spinner=False)
+def build_divergence_gif_bytes(dark: bool) -> bytes:
+    """Generate an animated GIF of static divergence (monotonic non-oscillatory twist growth)."""
+    bg = "#16181e" if dark else "#ffffff"
+    panel_bg = "#1e2129" if dark else "#f8fafc"
+    fg = "#f1f5f9" if dark else "#0f172a"
+    muted = "#94a3b8" if dark else "#64748b"
+    foil_fill = "#38bdf8" if dark else "#0284c7"
+    foil_edge = "#bae6fd" if dark else "#0c4a6e"
+    red_col = "#f87171" if dark else "#dc2626"
+    green_col = "#4ade80" if dark else "#16a34a"
+    amber_col = "#fbbf24" if dark else "#d97706"
+
+    x_base, y_base = _naca_airfoil_coords(chord=1.25, ea_frac=0.48)
+    ac_x0 = (0.25 - 0.48) * 1.25
+
+    t_full = np.linspace(0.0, 1.0, 120)
+    # Non-oscillatory monotonic exponential growth (Im(lambda)=0, Re(lambda)>0, zeta=-100%)
+    th_div_full = 0.045 * (np.exp(2.75 * t_full) - 0.65)
+    th_stable_full = 0.06 + 0.07 * (1.0 - np.exp(-5.0 * t_full))
+
+    frame_indices = np.concatenate([
+        np.linspace(0, len(t_full) - 1, 28, dtype=int),
+        np.full(5, len(t_full) - 1, dtype=int),  # brief hold at peak twist
+    ])
+    frames: list[Image.Image] = []
+
+    with _MPL_LOCK:
+        for idx in frame_indices:
+            fig = Figure(figsize=(7.6, 3.2), dpi=105, facecolor=bg)
+            canvas = FigureCanvasAgg(fig)
+            ax1 = fig.add_subplot(1, 2, 1, facecolor=panel_bg)
+            ax2 = fig.add_subplot(1, 2, 2, facecolor=panel_bg)
+
+            t_now = t_full[idx]
+            th_now = th_div_full[idx]
+
+            # Left panel: Airfoil twisting nose-up monotonically under lift L at AC
+            for y_arr in (-0.45, 0.0, 0.45):
+                ax1.annotate(
+                    "", xy=(-0.78, y_arr), xytext=(-1.18, y_arr),
+                    arrowprops=dict(arrowstyle="->", color=muted, lw=1.1, alpha=0.65),
+                )
+            ax1.text(-1.17, 0.72, "Airflow V ≥ V_div", color=muted, fontsize=8.2, fontweight="bold")
+            ax1.axhline(0.0, color=muted, linestyle=":", linewidth=0.9, alpha=0.6)
+
+            xr, yr = _transform_airfoil(x_base, y_base, 0.0, th_now)
+            ax1.fill(xr, yr, facecolor=foil_fill, edgecolor=foil_edge, alpha=0.78, linewidth=1.4)
+
+            ac_xr, ac_yr = _transform_airfoil(np.array([ac_x0]), np.array([0.0]), 0.0, th_now)
+            ax1.plot(0.0, 0.0, "o", color=amber_col, markersize=6.0, label="EA (torsional spring)")
+            ax1.plot(ac_xr[0], ac_yr[0], "s", color=red_col, markersize=5.0, label="AC (Lift L acts here)")
+
+            # Growing aerodynamic lift arrow at AC
+            lift_len = 0.22 + 0.55 * (th_now / th_div_full[-1])
+            ax1.annotate(
+                "", xy=(ac_xr[0], ac_yr[0] + lift_len), xytext=(ac_xr[0], ac_yr[0]),
+                arrowprops=dict(arrowstyle="->", color=red_col, lw=2.2),
+            )
+            ax1.text(ac_xr[0] + 0.05, ac_yr[0] + lift_len * 0.65, "ΔL ↑", color=red_col, fontsize=8.8, fontweight="bold")
+
+            ax1.set_xlim(-1.25, 0.95)
+            ax1.set_ylim(-0.98, 0.98)
+            ax1.set_aspect("equal", adjustable="box")
+            ax1.set_xticks([])
+            ax1.set_yticks([])
+            for sp in ax1.spines.values():
+                sp.set_color(muted)
+                sp.set_alpha(0.35)
+            ax1.set_title("Static Divergence (No Oscillations)", color=fg, fontsize=9.6, fontweight="bold")
+            leg1 = ax1.legend(loc="lower right", fontsize=7.0, framealpha=0.85)
+            leg1.get_frame().set_facecolor(bg)
+            leg1.get_frame().set_edgecolor(muted)
+            for txt in leg1.get_texts():
+                txt.set_color(fg)
+
+            # Right panel: Monotonic divergence vs stable static equilibrium
+            ax2.plot(t_full, th_stable_full, color=green_col, linestyle="--", linewidth=1.3, label="V < V_div (new equilibrium)")
+            ax2.plot(t_full, th_div_full, color=muted, alpha=0.22, linewidth=1.0)
+            ax2.plot(t_full[: idx + 1], th_div_full[: idx + 1], color=foil_fill, linewidth=2.0, label="V ≥ V_div (twist → ∞)")
+            ax2.plot(t_now, th_now, "o", color=red_col, markersize=5.5)
+            ax2.set_xlim(0.0, 1.0)
+            ax2.set_ylim(0.0, 0.78)
+            ax2.set_xlabel("Time t", color=fg, fontsize=8.5)
+            ax2.set_ylabel("Twist angle θ(t)", color=fg, fontsize=8.5)
+            ax2.set_xticks([])
+            ax2.set_yticks([])
+            ax2.grid(True, color=muted, alpha=0.18)
+            for sp in ax2.spines.values():
+                sp.set_color(muted)
+                sp.set_alpha(0.35)
+            ax2.set_title("Monotonic Growth (Re(λ)>0, Im(λ)=0)", color=fg, fontsize=9.4, fontweight="bold")
+            leg2 = ax2.legend(loc="upper left", fontsize=7.3, framealpha=0.85)
+            leg2.get_frame().set_facecolor(bg)
+            leg2.get_frame().set_edgecolor(muted)
+            for txt in leg2.get_texts():
+                txt.set_color(fg)
+
+            fig.tight_layout(pad=1.0)
+            canvas.draw()
+            rgba = np.asarray(canvas.buffer_rgba())
+            frames.append(Image.fromarray(rgba).convert("RGB"))
+
+    buf = io.BytesIO()
+    frames[0].save(
+        buf,
+        format="GIF",
+        save_all=True,
+        append_images=frames[1:],
+        duration=95,
+        loop=0,
+        optimize=True,
+    )
+    buf.seek(0)
+    return buf.getvalue()
+
+
+def make_basics_overview_figure(dark: bool = False) -> Figure:
+    """Create Collar's Triangle + the 3 eigenvalue response regimes from the lectures."""
+    fig_bg = (0.0, 0.0, 0.0, 0.0) if dark else "white"
+    fg = "#f1f5f9" if dark else "#0f172a"
+    muted = "#94a3b8" if dark else "#475569"
+    blue_col = "#60a5fa" if dark else "#2563eb"
+    red_col = "#f87171" if dark else "#dc2626"
+    green_col = "#4ade80" if dark else "#16a34a"
+    tri_fill = (0.23, 0.51, 0.96, 0.14) if dark else (0.15, 0.39, 0.92, 0.08)
+
+    fig = Figure(figsize=(11.6, 4.3), dpi=130, facecolor=fig_bg)
+    gs = fig.add_gridspec(3, 2, width_ratios=[1.12, 1.0], wspace=0.22, hspace=0.45)
+
+    # Left: Collar's Triangle
+    ax_tri = fig.add_subplot(gs[:, 0])
+    ax_tri.set_facecolor((0, 0, 0, 0) if dark else "white")
+    pts = np.array([[0.50, 0.86], [0.10, 0.16], [0.90, 0.16]])
+    ax_tri.add_patch(Polygon(pts, closed=True, facecolor=tri_fill, edgecolor=blue_col, linewidth=2.0))
+
+    # Vertex badges
+    for (vx, vy, lbl) in [
+        (0.50, 0.91, "Elastic Forces\n(Stiffness E)"),
+        (0.10, 0.08, "Aerodynamic Forces\n(C_aero, B)"),
+        (0.90, 0.08, "Inertial Forces\n(Mass A)"),
+    ]:
+        ax_tri.text(
+            vx, vy, lbl, ha="center", va="center", fontsize=9.2, fontweight="bold", color=fg,
+            bbox=dict(boxstyle="round,pad=0.32", facecolor="#1e293b" if dark else "#eff6ff", edgecolor=blue_col, lw=1.1),
+        )
+
+    # Edge annotations
+    ax_tri.text(0.22, 0.55, "Static Aeroelasticity\n• Divergence\n• Control Reversal",
+                ha="center", va="center", fontsize=8.3, color=blue_col, fontweight="bold")
+    ax_tri.text(0.78, 0.55, "Structural Dynamics\n• Vibration Modes\n• Natural Frequencies",
+                ha="center", va="center", fontsize=8.3, color=muted, fontweight="bold")
+    ax_tri.text(0.50, 0.36, "Dynamic Aeroelasticity\nFLUTTER\n(Elastic + Inertial + Aero)",
+                ha="center", va="center", fontsize=9.0, color=red_col, fontweight="bold")
+
+    ax_tri.set_xlim(-0.08, 1.08)
+    ax_tri.set_ylim(-0.04, 1.06)
+    ax_tri.axis("off")
+    ax_tri.set_title("Collar's Triangle of Aeroelastic Forces", color=fg, fontsize=10.6, fontweight="bold")
+
+    # Right: 3 Time-Response & Eigenvalue Regimes
+    t = np.linspace(0.0, 10.0, 300)
+    regimes = [
+        (
+            "1. Stable (Damped):  Re(λ) < 0,  ζ > 0%",
+            np.exp(-0.28 * t) * np.sin(3.0 * t),
+            green_col,
+            (-1.15, 1.15),
+        ),
+        (
+            "2. Flutter (Unstable Oscillatory):  Re(λ) > 0,  Im(λ) ≠ 0,  −100% < ζ < 0%",
+            0.12 * np.exp(0.21 * t) * np.sin(3.0 * t),
+            red_col,
+            (-1.15, 1.15),
+        ),
+        (
+            "3. Divergence (Non-Oscillatory):  Re(λ) > 0,  Im(λ) = 0,  ζ = −100%",
+            0.05 * (np.exp(0.32 * t) - 1.0),
+            blue_col,
+            (-0.15, 1.35),
+        ),
+    ]
+
+    for row_i, (title_txt, y_sig, col, ylim) in enumerate(regimes):
+        ax = fig.add_subplot(gs[row_i, 1])
+        ax.set_facecolor((1.0, 1.0, 1.0, 0.025) if dark else "#f8fafc")
+        ax.axhline(0.0, color=muted, linewidth=0.8, alpha=0.5)
+        ax.plot(t, y_sig, color=col, linewidth=1.8)
+        ax.set_xlim(0.0, 10.0)
+        ax.set_ylim(*ylim)
+        ax.set_xticks([])
+        ax.set_yticks([])
+        for sp in ax.spines.values():
+            sp.set_color(muted)
+            sp.set_alpha(0.35)
+        ax.set_title(title_txt, color=fg, fontsize=8.8, fontweight="bold", loc="left", pad=4)
+
+    fig.subplots_adjust(left=0.03, right=0.98, top=0.90, bottom=0.05)
+    return fig
+
+
+def make_sweep_kinematics_figure(dark: bool = False) -> Figure:
+    """Visualize forward vs backward sweep bending-torsion coupling (wash-in vs wash-out)."""
+    fig_bg = (0.0, 0.0, 0.0, 0.0) if dark else "white"
+    fg = "#f1f5f9" if dark else "#0f172a"
+    muted = "#94a3b8" if dark else "#475569"
+    red_col = "#f87171" if dark else "#dc2626"
+    green_col = "#4ade80" if dark else "#16a34a"
+    blue_col = "#60a5fa" if dark else "#2563eb"
+
+    fig = Figure(figsize=(10.8, 3.2), dpi=130, facecolor=fig_bg)
+    cases = [
+        ("Forward Sweep (Λ < 0°)", -25.0, red_col, "Upward bending → Wash-IN (Δα > 0)\nDestabilizing: LOWERS V_div"),
+        ("Backward Sweep (Λ > 0°)", 25.0, green_col, "Upward bending → Wash-OUT (Δα < 0)\nStabilizing: RAISES V_div"),
+    ]
+
+    for idx, (title_txt, lam_deg, accent, note_txt) in enumerate(cases, start=1):
+        ax = fig.add_subplot(1, 2, idx)
+        ax.set_facecolor((1.0, 1.0, 1.0, 0.025) if dark else "#f8fafc")
+
+        # Fuselage / clamped root on the left
+        ax.add_patch(Rectangle((0.0, -0.55), 0.14, 1.10, facecolor=muted, alpha=0.45, edgecolor=fg, lw=1.0))
+        ax.text(0.07, 0.0, "Root", color=fg, fontsize=7.8, ha="center", va="center", rotation=90, fontweight="bold")
+
+        # Swept wing planform (projected semi-span s = 1.0)
+        s = 1.0
+        c = 0.28
+        dx_tip = s * np.tan(np.deg2rad(lam_deg))  # + = aft (down in top-view y), - = forward (up)
+        # In top view: airflow comes from TOP (+y) downward (-y) so forward is +y and aft is -y
+        y_root_le, y_root_te = 0.14, -0.14
+        y_tip_le = y_root_le - dx_tip
+        y_tip_te = y_root_te - dx_tip
+
+        wing_poly = np.array([
+            [0.14, y_root_le],
+            [0.14 + s, y_tip_le],
+            [0.14 + s, y_tip_te],
+            [0.14, y_root_te],
+        ])
+        ax.add_patch(Polygon(wing_poly, closed=True, facecolor=accent, alpha=0.22, edgecolor=accent, lw=1.8))
+
+        # Elastic axis (s0 = s / cos Lambda)
+        ax.plot([0.14, 0.14 + s], [0.0, -dx_tip], color=fg, linestyle="--", linewidth=1.3, label="Elastic axis (s₀)")
+
+        # Incoming airflow arrows from top
+        for x_arr in (0.40, 0.72, 1.02):
+            ax.annotate("", xy=(x_arr, 0.56), xytext=(x_arr, 0.86),
+                        arrowprops=dict(arrowstyle="->", color=blue_col, lw=1.4))
+        ax.text(0.72, 0.90, "Airflow V", color=blue_col, fontsize=8.4, ha="center", fontweight="bold")
+
+        # Projected span dimension line
+        ax.annotate("", xy=(1.14, -0.78), xytext=(0.14, -0.78),
+                    arrowprops=dict(arrowstyle="<->", color=muted, lw=1.1))
+        ax.text(0.64, -0.89, "Projected span s = 7.5 m (const.)", color=muted, fontsize=7.8, ha="center")
+
+        # Physical takeaway box
+        ax.text(
+            1.24, 0.05, note_txt, color=fg, fontsize=8.5, fontweight="bold", va="center", ha="left",
+            bbox=dict(boxstyle="round,pad=0.4", facecolor="#1e293b" if dark else "#ffffff", edgecolor=accent, lw=1.2),
+        )
+
+        ax.set_xlim(-0.05, 2.55)
+        ax.set_ylim(-0.98, 1.02)
+        ax.axis("off")
+        ax.set_title(title_txt, color=fg, fontsize=10.2, fontweight="bold")
+
+    fig.tight_layout(pad=0.6)
+    return fig
+
+
+def render_gif_html(gif_bytes: bytes, caption: str, alt: str) -> None:
+    """Embed animated GIF bytes cleanly across all Streamlit versions."""
+    b64 = base64.b64encode(gif_bytes).decode("ascii")
+    st.markdown(
+        f"<img class='gif-frame' src='data:image/gif;base64,{b64}' alt='{html.escape(alt)}'/>"
+        f"<div class='gif-caption'>{html.escape(caption)}</div>",
+        unsafe_allow_html=True,
+    )
+
+
+# ==============================================================================
+# 5. PLOTTING & EXPORT HELPERS
 # ==============================================================================
 DARK_MODE_COLORS = ["#4da6ff", "#ff9f43", "#2ecc71", "#c084fc", "#facc15"]
 
@@ -726,7 +1232,6 @@ DARK_MODE_COLORS = ["#4da6ff", "#ff9f43", "#2ecc71", "#c084fc", "#facc15"]
 def _style_axes(ax, dark: bool, show_leg: bool, leg_loc: str = "best", leg_fs: float | None = None):
     """Apply consistent light or neutral-dark styling to a Matplotlib Axes."""
     if dark:
-        # Subtle neutral lift over transparent figure so there is no blue-slate clash
         ax.set_facecolor((1.0, 1.0, 1.0, 0.025))
         ax.title.set_color("#f4f4f5")
         ax.xaxis.label.set_color("#e4e4e7")
@@ -850,10 +1355,11 @@ def make_vg_figure(res: dict, plot_lams: list[int], show_leg: bool, use_colors: 
 def fig_to_bytes(fig: Figure, fmt: str = "png", dpi: int = 300) -> bytes:
     buf = io.BytesIO()
     fc = fig.get_facecolor()
-    if fmt == "png":
-        fig.savefig(buf, format="png", dpi=dpi, facecolor=fc, bbox_inches="tight")
-    else:
-        fig.savefig(buf, format="svg", facecolor=fc, bbox_inches="tight")
+    with _MPL_LOCK:
+        if fmt == "png":
+            fig.savefig(buf, format="png", dpi=dpi, facecolor=fc, bbox_inches="tight")
+        else:
+            fig.savefig(buf, format="svg", facecolor=fc, bbox_inches="tight")
     buf.seek(0)
     return buf.getvalue()
 
@@ -865,11 +1371,9 @@ def render_svg_plot(fig: Figure, uid: str, max_width: str | None = None) -> None
     with _MPL_LOCK:
         fig.savefig(buf, format="svg", facecolor=fc, bbox_inches="tight")
     svg = buf.getvalue()
-    # Keep only the <svg>...</svg> element (drop XML/DOCTYPE headers)
     idx = svg.find("<svg")
     if idx != -1:
         svg = svg[idx:]
-    # Namespace internal SVG IDs so multiple inline charts on the page never collide
     prefix = f"{uid}_"
     svg = re.sub(r'\bid="([^"]+)"', rf'id="{prefix}\1"', svg)
     svg = re.sub(r'url\(#([^)]+)\)', rf'url(#{prefix}\1)', svg)
@@ -903,8 +1407,12 @@ def build_summary_txt(res: dict, cfg: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _fmt_speed(val: float) -> str:
+    return "not detected (< 250 m/s)" if np.isnan(val) else f"{val:.2f} m/s"
+
+
 # ==============================================================================
-# 5. FORMULAS, CLOSED-FORM MATRICES, LATEX & 2-PAGE A4 PDF GENERATOR
+# 6. FORMULAS, CLOSED-FORM MATRICES, LATEX & 2-PAGE A4 PDF GENERATOR
 # ==============================================================================
 def get_matrix_data(cfg: dict, active_step: int, reg_str: str) -> dict:
     ad, li, st_opt, sp, sb, sh = (
@@ -914,7 +1422,6 @@ def get_matrix_data(cfg: dict, active_step: int, reg_str: str) -> dict:
     dof = {1: "2-DoF", 2: "3-DoF", 3: "4-DoF"}[sh]
     step = f"Step {active_step} Preset" if active_step else "Custom Model"
 
-    # Governing equations
     if ad == 1 and st_opt == 1:
         eom_tex = r"\mathbf{A}\ddot{\mathbf{q}} + \left(\rho V^{2}\mathbf{C}_{\mathrm{aero}} + \mathbf{E}\right)\mathbf{q} = \mathbf{0} \qquad (\mathbf{B} = \mathbf{0},\; \mathbf{D} = \mathbf{0})"
     elif ad == 1:
@@ -940,7 +1447,6 @@ def get_matrix_data(cfg: dict, active_step: int, reg_str: str) -> dict:
         else r"\mathbf{D} = \alpha\mathbf{A} + \beta\mathbf{E}, \qquad \alpha = \frac{2\omega_{1}\omega_{2}(\zeta_{1}\omega_{2}-\zeta_{2}\omega_{1})}{\omega_{2}^{2}-\omega_{1}^{2}}, \qquad \beta = \frac{2(\zeta_{2}\omega_{2}-\zeta_{1}\omega_{1})}{\omega_{2}^{2}-\omega_{1}^{2}} \qquad (\zeta_{1}=\zeta_{2}=1\%)"
     )
 
-    # Cell grids (mathtext-safe for PDF and also joined for clean LaTeX display)
     ibt4 = r"\frac{s}{4}\!\left(\frac{c^{2}}{2} - c x_{f}\right)"
     ibt5 = r"\frac{s}{5}\!\left(\frac{c^{2}}{2} - c x_{f}\right)"
     ibt6 = r"\frac{s}{6}\!\left(\frac{c^{2}}{2} - c x_{f}\right)"
@@ -948,7 +1454,6 @@ def get_matrix_data(cfg: dict, active_step: int, reg_str: str) -> dict:
     itt4 = r"\frac{s}{4}\!\left(\frac{c^{3}}{3} - c^{2} x_{f} + x_{f}^{2} c\right)"
     itt5 = r"\frac{s}{5}\!\left(\frac{c^{3}}{3} - c^{2} x_{f} + x_{f}^{2} c\right)"
 
-    # Compact mathtext versions (no \left/\right/\! so Matplotlib mathtext never fails)
     m_ibt4 = r"$\frac{s}{4}(\frac{c^2}{2} - c x_f)$"
     m_ibt5 = r"$\frac{s}{5}(\frac{c^2}{2} - c x_f)$"
     m_ibt6 = r"$\frac{s}{6}(\frac{c^2}{2} - c x_f)$"
@@ -1008,7 +1513,6 @@ def get_matrix_data(cfg: dict, active_step: int, reg_str: str) -> dict:
             [r"$0$", r"$0$", r"$\frac{GJ}{s_0}$", r"$\frac{4GJ}{3s_0}$"],
         ]
 
-    # Matrix B
     if ad == 1:
         b_title = f"Aerodynamic Damping Matrix B ({dof}, Disabled)"
         tex_B_block = r"\mathbf{B} = \mathbf{0}"
@@ -1062,7 +1566,6 @@ def get_matrix_data(cfg: dict, active_step: int, reg_str: str) -> dict:
         pdf_B_rows = [[f"${cell}$" for cell in row] for row in b_raw]
         tex_B_block = "\\mathbf{B} = \\begin{bmatrix}\n  " + " \\\\\n  ".join(" & ".join(row) for row in b_raw) + "\n\\end{bmatrix}"
 
-    # Matrix C_aero
     p21 = r"(\frac{1}{4}-\frac{2r}{3}+\frac{r^2}{2})"
     p22 = r"(\frac{1}{5}-\frac{r}{2}+\frac{r^2}{3})"
     p31 = r"(\frac{1}{5}-\frac{3r}{4}+r^2-\frac{r^3}{2})"
@@ -1324,7 +1827,7 @@ def build_export_zip(
 
 
 # ==============================================================================
-# 6. SESSION STATE INITIALIZATION (OPENS AT STEP 2 BY DEFAULT)
+# 7. SESSION STATE INITIALIZATION (OPENS AT STEP 2 BY DEFAULT)
 # ==============================================================================
 def init_session_state():
     defaults = {
@@ -1360,7 +1863,277 @@ def next_step_callback():
 
 
 # ==============================================================================
-# 7. MAIN STREAMLIT APPLICATION LAYOUT
+# 8. BASICS TAB & COURSE-GROUNDED EXPANDABLE GUIDES
+# ==============================================================================
+def render_basics_tab(dark_mode: bool) -> None:
+    """Render Tab 0: Course-based introduction to Flutter, Divergence & Wing Sweep."""
+    st.markdown("### Aeroelasticity Basics — Flutter, Divergence & Wing Sweep")
+    st.caption(
+        "Grounded in the *Structural Dynamics and Aeroelasticity* course lectures (University of Padova), "
+        "Wright & Cooper (*Introduction to Aircraft Aeroelasticity and Loads*), and the Group T project report."
+    )
+
+    # Row 1: Animated GIFs side-by-side (Flutter + Divergence)
+    gcol1, gcol2 = st.columns(2)
+    with gcol1:
+        st.markdown(
+            "<div class='basics-card flutter'>"
+            "<div class='basics-title'>1. What is Flutter? (Dynamic Aeroelasticity)</div>"
+            "<b>Flutter</b> is an <b>unstable, self-excited vibration</b> in which a flexible structure extracts "
+            "energy from the airstream and can suffer catastrophic structural failure. "
+            "Classical <b>binary flutter</b> occurs when aerodynamic forces cause two vibration modes "
+            "(such as wing <b>bending</b> and <b>torsion</b>) to couple unfavourably.<br><br>"
+            "Above the critical <b>flutter speed (V<sub>flu</sub>)</b>, even a tiny initial disturbance produces "
+            "negatively damped oscillations (Re(λ) &gt; 0, Im(λ) ≠ 0, −100% &lt; ζ &lt; 0%) whose amplitude grows "
+            "in time until rupture—without needing any external periodic forcing."
+            "</div>",
+            unsafe_allow_html=True,
+        )
+        if LOCAL_FLUTTER_GIF.exists():
+            render_gif_html(
+                LOCAL_FLUTTER_GIF.read_bytes(),
+                caption="Uploaded flutter animation (flutter.gif) alongside the coupled bending–torsion physics.",
+                alt="Flutter animation",
+            )
+        else:
+            render_gif_html(
+                build_flutter_gif_bytes(dark_mode),
+                caption=(
+                    "Animated wing cross-section above V_flu: bending (heave) and torsion (pitch) couple with a phase "
+                    "lag so aerodynamic lift feeds energy into the wing, producing growing oscillations."
+                ),
+                alt="Animated binary bending-torsion flutter",
+            )
+
+    with gcol2:
+        st.markdown(
+            "<div class='basics-card divergence'>"
+            "<div class='basics-title'>2. What is Divergence? (Static Aeroelasticity)</div>"
+            "<b>Divergence</b> is a <b>static, non-oscillatory instability</b> driven by the competition between "
+            "structural torsional stiffness and destabilizing aerodynamic lift. When a flexible wing twists slightly "
+            "nose-up, its angle of incidence increases, generating extra lift ΔL ahead of the elastic axis, which "
+            "twists the wing even further.<br><br>"
+            "Below the <b>divergence speed (V<sub>div</sub>)</b>, the wing settles at a new static equilibrium. "
+            "At V = V<sub>div</sub>, the negative aerodynamic stiffness cancels the structural stiffness "
+            "(det(ρV²<b>C</b><sub>aero</sub> + <b>E</b>) = 0): effective stiffness drops to zero, Im(λ) = 0, "
+            "Re(λ) &gt; 0 (ζ = −100%), and the wing twists monotonically toward structural failure without oscillating."
+            "</div>",
+            unsafe_allow_html=True,
+        )
+        render_gif_html(
+            build_divergence_gif_bytes(dark_mode),
+            caption=(
+                "Animated wing cross-section at V ≥ V_div: extra lift ΔL at the aerodynamic centre (AC) ahead of the "
+                "elastic axis (EA) overwhelms torsional stiffness, causing monotonic non-oscillatory twist growth."
+            ),
+            alt="Animated static divergence",
+        )
+
+    # Row 2: Collar's Triangle & Stability Regimes SVG
+    st.markdown("#### Collar's Triangle & Stability Regimes (Eigenvalue View)")
+    fig_basics = make_basics_overview_figure(dark=dark_mode)
+    render_svg_plot(fig_basics, "basics_overview", max_width="96%")
+    plt.close(fig_basics)
+
+    # Row 3: Why Study Them + Key Course Insights
+    wcol1, wcol2 = st.columns(2)
+    with wcol1:
+        st.markdown(
+            "<div class='basics-card why'>"
+            "<div class='basics-title'>3. Why Must Engineers Study Flutter &amp; Divergence?</div>"
+            "<ul>"
+            "<li><b>Sets the safe flight speed limit:</b> An aircraft always accelerates from V = 0, so "
+            "whichever instability occurs <b>first</b> — min(V<sub>flu</sub>, V<sub>div</sub>) — breaks the wing.</li>"
+            "<li><b>Certification requirement (CS-25 / FAR-25):</b> In modern aircraft, <b>flutter</b> usually occurs "
+            "before divergence and governs the operational limit, while <b>divergence</b> provides a direct measure "
+            "of overall structural stiffness and must still be verified (especially for forward-swept wings).</li>"
+            "<li><b>Real-world lessons from class:</b> Neglecting dynamic aeroelastic forces led to the "
+            "<b>Tacoma Narrows Bridge</b> collapse; modern manufacturers (e.g., Airbus) combine numerical models "
+            "with flight flutter testing to guarantee safe margins.</li>"
+            "<li><b>Design levers to prevent instability:</b> Separate interacting natural frequencies (without "
+            "pushing a mode close to another aircraft mode like fuselage bending), shift the centre of mass forward "
+            "toward the leading edge, move the elastic axis closer to the aerodynamic centre, increase stiffness, "
+            "or use composite aeroelastic tailoring (as on the NASA X-29).</li>"
+            "</ul>"
+            "</div>",
+            unsafe_allow_html=True,
+        )
+
+    with wcol2:
+        st.markdown(
+            "<div class='basics-card'>"
+            "<div class='basics-title'>4. Key Concepts from the Lectures to Keep in Mind</div>"
+            "<ul>"
+            "<li><b>Independent of initial incidence θ<sub>0</sub>:</b> Like free vibration normal modes, stability "
+            "depends only on the homogeneous system matrices (<b>A</b>, <b>B</b>, <b>D</b>, <b>C</b><sub>aero</sub>, "
+            "<b>E</b>)—changing θ<sub>0</sub> alters static deformation but <i>not</i> V<sub>div</sub> or V<sub>flu</sub>.</li>"
+            "<li><b>Non-symmetric aerodynamic stiffness:</b> Unlike structural stiffness <b>E</b>, <b>C</b><sub>aero</sub> "
+            "is non-symmetric (non-conservative), so flutter can occur even when aerodynamic damping <b>B</b> = <b>0</b>.</li>"
+            "<li><b>Modes mix with airspeed:</b> At V = 0, modes are wind-off structural modes. As V increases, "
+            "aerodynamic matrices couple them—they are no longer purely bending or purely torsion.</li>"
+            "<li><b>Scope of this linear model:</b> Valid for small amplitudes and subsonic flow; nonlinear effects "
+            "such as the <i>transonic flutter bucket</i> or cubic-stiffness limit-cycle oscillations are outside "
+            "linear strip theory.</li>"
+            "</ul>"
+            "</div>",
+            unsafe_allow_html=True,
+        )
+
+    # Row 4: How Wing Sweep Changes the Physics
+    st.markdown("#### Why Wing Sweep Matters (Forward vs. Backward Sweep)")
+    fig_sweep = make_sweep_kinematics_figure(dark=dark_mode)
+    render_svg_plot(fig_sweep, "basics_sweep", max_width="94%")
+    plt.close(fig_sweep)
+
+    with st.expander("How to explore the rest of this app (Tabs 1 to 5)", expanded=False):
+        st.markdown(
+            "- **Tab 1 — Critical Speeds vs Sweep:** Compare $V_{\\mathrm{div}}$ and $V_{\\mathrm{flu}}$ across $\\Lambda \\in [-30^\\circ, +30^\\circ]$ and see which failure occurs first.\n"
+            "- **Tab 2 — Frequency vs Speed ($V$–$f$):** Track how modal frequencies approach each other (flutter coupling) or drop to $0\\ \\mathrm{Hz}$ (divergence precursor).\n"
+            "- **Tab 3 — Damping Ratio vs Speed ($V$–$g$):** Spot the exact $\\zeta = 0\\%$ flutter crossing and the $+100\\% \\to -100\\%$ static divergence jump.\n"
+            "- **Tab 4 — Assumptions & Trade-offs:** Inspect how each simplification in the sidebar shifts conservatism and physical fidelity.\n"
+            "- **Tab 5 — Formulas & Matrices:** View the exact closed-form system matrices for your active model and export them as a 2-page A4 vector PDF or Overleaf-ready `.tex`."
+        )
+
+
+def render_tab1_guide(res: dict, cfg: dict, active_step: int) -> None:
+    """Expandable course/report guide above Tab 1 (Critical Speeds vs Sweep)."""
+    idx0 = int(np.where(res["lam_deg"] == 0)[0][0])
+    vdiv0 = res["Vdiv"][idx0]
+    vflu0 = res["Vflu"][idx0]
+    vdiv_valid = res["Vdiv"][~np.isnan(res["Vdiv"])]
+    vflu_valid = res["Vflu"][~np.isnan(res["Vflu"])]
+
+    min_vdiv_txt = f"{np.min(vdiv_valid):.2f} m/s (at Λ = {int(res['lam_deg'][np.nanargmin(res['Vdiv'])])}°)" if vdiv_valid.size else "none < 250 m/s"
+    min_vflu_txt = f"{np.min(vflu_valid):.2f} m/s (at Λ = {int(res['lam_deg'][np.nanargmin(res['Vflu'])])}°)" if vflu_valid.size else "none < 250 m/s"
+
+    dof_label = SHAPE_OPTS[cfg["shape"]]
+    step_txt = f"Step {active_step}" if active_step else "Custom"
+
+    with st.expander("📖 Guide: What you are looking at, what to focus on & predictions", expanded=False):
+        st.markdown(
+            f"**What we are looking at:** The two aeroelastic stability boundaries—static **divergence speed** "
+            f"$V_{{\\mathrm{{div}}}}$ (blue) and dynamic **flutter speed** $V_{{\\mathrm{{flu}}}}$ (red)—across "
+            f"forward ($\\Lambda < 0^\\circ$), unswept ($\\Lambda = 0^\\circ$), and backward ($\\Lambda > 0^\\circ$) sweep angles.\n\n"
+            f"**Why it is important:** Because an aircraft accelerates from $V = 0$, whichever critical curve lies "
+            f"**lower** at a given sweep angle is the instability encountered first and defines the wing's structural speed limit. "
+            f"Any flutter crossing occurring above $V_{{\\mathrm{{div}}}}$ is rejected ($\\mathrm{{NaN}}$) because static divergence "
+            f"would already have broken the wing.\n\n"
+            f"**What to focus on:**\n"
+            f"- **Divergence asymmetry with sweep:** Leading terms in $\\mathbf{{C}}_{{\\mathrm{{aero}}}}$ are proportional to $\\sin\\Lambda$ "
+            f"(odd function of $\\Lambda$). Forward sweep couples upward bending with increased streamwise angle of attack (lowering $V_{{\\mathrm{{div}}}}$), "
+            f"while backward sweep produces stabilizing wash-out (raising $V_{{\\mathrm{{div}}}}$).\n"
+            f"- **Presence or absence of flutter across sweep:** Unlike static divergence (which depends only on $\\det(\\rho V^2\\mathbf{{C}}_{{\\mathrm{{aero}}}}+\\mathbf{{E}})=0$), "
+            f"flutter depends on the full dynamic eigenvalue evolution involving $\\mathbf{{A}}, \\mathbf{{B}}, \\mathbf{{D}}, \\mathbf{{C}}_{{\\mathrm{{aero}}}}, \\mathbf{{E}}$.\n"
+            f"- **Sensitivity to assumed bending shapes:** Compare **Step 2 (2-DoF)** vs. **Step 3 (3-DoF)** in the sidebar to see how adding cubic bending ($u^3$) transforms the flutter curve while leaving $V_{{\\mathrm{{div}}}}$ comparatively close.\n\n"
+            f"**Predictions (Report & Active Model — {step_txt}, {dof_label}):**\n"
+            f"- *Course & Report baseline (`Reg 2211346`):* At $\\Lambda = 0^\\circ$, the analytical divergence check gives $V_{{\\mathrm{{div}}}} \\approx 169\\ \\mathrm{{m/s}}$. "
+            f"In **2-DoF (Step 2)**, $V_{{\\mathrm{{div}}}}$ dips to $\\approx 164.7\\ \\mathrm{{m/s}}$ near $-25^\\circ$ to $-20^\\circ$ and rises steadily to $\\approx 202\\ \\mathrm{{m/s}}$ at $+30^\\circ$, "
+            f"while flutter is only detected at large sweep ($\\pm 25^\\circ, \\pm 30^\\circ$) because the single $u^2$ bending shape over-stiffens bending by ~27%. "
+            f"Adding cubic bending (**3-DoF, Step 3**) reveals flutter across the **entire** sweep range (e.g., $\\approx 66.38\\ \\mathrm{{m/s}}$ at $\\Lambda = 0^\\circ$).\n"
+            f"- *Active calculation right now:* At $\\Lambda = 0^\\circ$: $V_{{\\mathrm{{div}}}} =$ **{_fmt_speed(vdiv0)}**, "
+            f"$V_{{\\mathrm{{flu}}}} =$ **{_fmt_speed(vflu0)}**. "
+            f"Lowest across sweep: min $V_{{\\mathrm{{div}}}} =$ **{min_vdiv_txt}**; min $V_{{\\mathrm{{flu}}}} =$ **{min_vflu_txt}**."
+        )
+
+
+def render_tab2_guide(res: dict, cfg: dict, plot_lams: list[int]) -> None:
+    """Expandable course/report guide above Tab 2 (Frequency vs Speed V-f)."""
+    lam_str = ", ".join(f"{l}°" for l in plot_lams)
+    with st.expander("📖 Guide: What you are looking at, what to focus on & predictions", expanded=False):
+        st.markdown(
+            f"**What we are looking at:** The modal oscillation frequencies $f = |\\mathrm{{Im}}(\\lambda)|/(2\\pi)$ [Hz] "
+            f"as a function of airspeed $V$ for three sweep angles simultaneously: **[{lam_str}]** "
+            f"(use the sidebar $|\\Lambda|$ slider to inspect other pairs instantaneously).\n\n"
+            f"**Why it is important:** At $V = 0$, the curves start at the wind-off structural natural frequencies determined by $\\mathbf{{A}}$ and $\\mathbf{{E}}$. "
+            f"As airspeed rises, aerodynamic stiffness and damping couple the coordinates so the modes become **mixed bending–torsion aeroelastic modes** "
+            f"(as emphasized in lecture, they are no longer purely bending or purely torsion). The $V$–$f$ diagram reveals how modes interact before flutter "
+            f"and when oscillatory stiffness vanishes before divergence.\n\n"
+            f"**What to focus on:**\n"
+            f"- **Modal frequencies approaching each other (coalescence trend):** When two frequency branches bend toward one another with increasing $V$, "
+            f"their modal coupling strengthens and binary flutter becomes likely. Remember from lecture: exact touching (coalescence) is *not* strictly required to get flutter.\n"
+            f"- **Frequency dropping to $0\\ \\mathrm{{Hz}}$:** When a branch reaches $f = 0\\ \\mathrm{{Hz}}$ ($\\mathrm{{Im}}(\\lambda) = 0$), the mode stops oscillating and splits into two non-oscillatory real roots—"
+            f"the direct precursor to **static divergence** (Wright & Cooper Sec. 10.8 / 22.1.5).\n"
+            f"- **Forward vs. backward comparison:** Observe how negative sweep ($-{abs(plot_lams[0])}^\\circ$) brings the $0\\ \\mathrm{{Hz}}$ drop earlier than positive sweep ($+{abs(plot_lams[2])}^\\circ$).\n\n"
+            f"**Predictions (Lecture & Report):**\n"
+            f"- In **2-DoF (Steps 1–2)**, the quadratic $u^2$ bending shape over-stiffens bending (~27%), distorting the wind-off frequency ordering at $\\Lambda = 0^\\circ$ and preventing flutter coalescence near zero sweep.\n"
+            f"- Switching to **3-DoF (Steps 3–4)** restores the physical ordering ($f_{{\\mathrm{{bend}}}} < f_{{\\mathrm{{tors}}}}$ at $V=0$), so the first bending and torsion branches clearly converge toward the flutter speed before the higher-speed drop to $0\\ \\mathrm{{Hz}}$ near $V_{{\\mathrm{{div}}}}$.\n"
+            f"- Changing **Aerodynamic Damping** ($M_{{\\dot{{\\theta}}}} = 0$ vs. $-1.2$) barely alters the $V$–$f$ frequencies compared with its strong impact on damping in Tab 3."
+        )
+
+
+def render_tab3_guide(res: dict, cfg: dict, plot_lams: list[int]) -> None:
+    """Expandable course/report guide above Tab 3 (Damping Ratio vs Speed V-g)."""
+    lam_str = ", ".join(f"{l}°" for l in plot_lams)
+    status_bits = []
+    for l in plot_lams:
+        iL = int(np.where(res["lam_deg"] == l)[0][0])
+        status_bits.append(f"**Λ = {l}°:** $V_{{\\mathrm{{flu}}}} =$ {_fmt_speed(res['Vflu'][iL])}, $V_{{\\mathrm{{div}}}} =$ {_fmt_speed(res['Vdiv'][iL])}")
+    active_readout = " &nbsp;|&nbsp; ".join(status_bits)
+
+    with st.expander("📖 Guide: What you are looking at, what to focus on & predictions", expanded=False):
+        st.markdown(
+            f"**What we are looking at:** The modal damping ratio $\\zeta = -100\\,\\mathrm{{Re}}(\\lambda)/|\\lambda|$ [%] versus airspeed $V$ "
+            f"for **[{lam_str}]**. Positive $\\zeta$ ($\\mathrm{{Re}}(\\lambda) < 0$) means disturbances decay (**stable**); "
+            f"negative $\\zeta$ ($\\mathrm{{Re}}(\\lambda) > 0$) means disturbances grow (**unstable**).\n\n"
+            f"**Why it is important:** As highlighted in the lectures, the **real part of the eigenvalue** (the sign of $\\zeta$) is the decisive test for aeroelastic stability. "
+            f"Even when one mode gains heavy positive damping while another drops below $0\\%$, **they do not cancel each other out**: the single negatively damped mode grows exponentially and breaks the wing.\n\n"
+            f"**What to focus on:**\n"
+            f"- **Zero-damping crossing (blue dot, $\\zeta = 0\\%$):** The first oscillatory mode ($f > 0.1\\ \\mathrm{{Hz}}$) crossing from positive to negative damping marks the exact **flutter speed $V_{{\\mathrm{{flu}}}}$**.\n"
+            f"- **Jump from $+100\\%$ to $-100\\%$ (magenta dashed line & square):** Once a mode hits $f = 0\\ \\mathrm{{Hz}}$, both non-oscillatory real roots sit at $\\zeta = +100\\%$. "
+            f"With a slight further speed increase, one real root turns positive—jumping from $+100\\%$ to $-100\\%$ in a single speed step (masked with `NaN` so no vertical artifact is drawn). That crossing is **static divergence $V_{{\\mathrm{{div}}}}$**.\n"
+            f"- **Damping assumptions:** Try setting **Aero Damping = None ($\\mathbf{{B}}=0$)** and **Struct. Damping = 0%** to see the lecture's classic symmetric bifurcation—proving non-symmetric aerodynamic stiffness $\\mathbf{{C}}_{{\\mathrm{{aero}}}}$ alone causes flutter!\n\n"
+            f"**Predictions (Lecture, Report & Active Panels):**\n"
+            f"- Retaining the simplified unsteady pitch-rate derivative ($M_{{\\dot{{\\theta}}}} = -1.2$, Step 2) versus quasi-steady ($M_{{\\dot{{\\theta}}}} = 0$, Step 1) markedly shifts the flutter crossing without moving the magenta divergence line.\n"
+            f"- Adding $1\\%$ Rayleigh structural damping slightly raises $V_{{\\mathrm{{flu}}}}$ and suppresses weak damping dips (such as the marginal 2-DoF humps near $\\pm 20^\\circ$).\n"
+            f"- *Active markers shown below:* {active_readout}"
+        )
+
+
+def render_tab4_guide(cfg: dict, active_step: int) -> None:
+    """Expandable course/report guide above Tab 4 (Assumptions & Trade-offs)."""
+    step_txt = f"Step {active_step} Preset" if active_step else "Custom Configuration"
+    with st.expander("📖 Guide: What you are looking at, what to focus on & predictions", expanded=False):
+        st.markdown(
+            f"**What we are looking at:** A complete audit of every modelling assumption implemented in the v5 solver "
+            f"(currently **{step_txt}**). The 7 **ACTIVE** choices are highlighted in blue alongside all alternative options, "
+            f"documenting how each choice shifts $V_{{\\mathrm{{div}}}}$ and $V_{{\\mathrm{{flu}}}}$, why you would choose it, and what physics it omits.\n\n"
+            f"**Why it is important:** In both the course lectures and the project grading rubric, understanding **what you lose when you make a simplifying assumption** "
+            f"is just as important as getting numbers out of a script. Different defensible assumptions produce different predictions—knowing whether an option is "
+            f"**conservative** (underestimates critical speed) or **unconservative** (overestimates it) is essential for engineering interpretation.\n\n"
+            f"**What to focus on:**\n"
+            f"- **Static vs. dynamic impact:** Notice which assumptions affect *both* $V_{{\\mathrm{{div}}}}$ and $V_{{\\mathrm{{flu}}}}$ "
+            f"(lift-curve slope $a$, constant-span convention $s$ vs. $s_0$, torsion shapes) versus those that affect *only* $V_{{\\mathrm{{flu}}}}$ "
+            f"(aerodynamic damping $\\mathbf{{B}}$, structural damping $\\mathbf{{D}}$, sweep terms in $\\mathbf{{B}}$).\n"
+            f"- **Why 2-DoF can mislead:** The textbook $u^2$ bending shape over-stiffens bending by ~27%, masking straight-wing flutter completely.\n"
+            f"- **Fixed-planform mass $\\mathbf{{A}}(s)$:** Keeps semi-wing mass constant ($msc = 1500\\ \\mathrm{{kg}}$) when projected span $s = 7.5\\ \\mathrm{{m}}$ is held fixed.\n\n"
+            f"**Predictions:** Click through **Step 1 → Step 2 → Step 3 → Step 4** in the sidebar while watching the blue **ACTIVE** banner to trace "
+            f"the full refinement story from the report: *Quasi-steady 2-DoF* → *+Unsteady $M_{{\\dot{{\\theta}}}}=-1.2$* → *+3-DoF cubic bending $u^3$* → *+3D finite-wing lift $a_w$*."
+        )
+
+
+def render_tab5_guide(M: dict) -> None:
+    """Expandable course/report guide above Tab 5 (Formulas & Matrices)."""
+    with st.expander("📖 Guide: What you are looking at, what to focus on & predictions", expanded=False):
+        st.markdown(
+            f"**What we are looking at:** The exact mathematical system assembled by the solver for the active model "
+            f"(**{M['step']}, {M['dof']}**): the coupled equations of motion, first-order state-space matrix $\\mathbf{{M}}_{{\\mathrm{{ss}}}}$, "
+            f"assumed Rayleigh–Ritz shapes, and the **complete closed-form** matrices $\\mathbf{{A}}$, $\\mathbf{{E}}$, $\\mathbf{{D}}$, $\\mathbf{{B}}$, and $\\mathbf{{C}}_{{\\mathrm{{aero}}}}$ "
+            f"(evaluated in the solver to machine precision via 12-point Gauss–Legendre quadrature).\n\n"
+            f"**Why it is important:** Inspecting the algebraic structure of the matrices directly explains *why* the plots in Tabs 1–3 behave the way they do, "
+            f"and lets you verify analytical limits against Wright & Cooper (Eqs. 7.42, 7.44, 7.45, 10.8, 10.9, 10.14) and the lecture derivations.\n\n"
+            f"**What to focus on:**\n"
+            f"- **Symmetry vs. non-symmetry:** Structural matrices $\\mathbf{{A}}$ and $\\mathbf{{E}}$ are symmetric positive-definite (always stable at $V=0$), "
+            f"whereas aerodynamic stiffness $\\mathbf{{C}}_{{\\mathrm{{aero}}}}$ is **non-symmetric**—that non-conservative coupling allows energy extraction from the airflow (flutter).\n"
+            f"- **Sweep terms ($\\sin\\Lambda$ and $r = x_A\\sin\\Lambda/s_0$):** Notice how odd powers of $\\sin\\Lambda$ in $\\mathbf{{C}}_{{\\mathrm{{aero}}}}$ flip sign between forward and backward sweep, driving the divergence asymmetry.\n"
+            f"- **Span scaling ($s$ vs. $s_0$):** Inertia $\\mathbf{{A}}$ scales with projected span $s$, whereas beam stiffness $\\mathbf{{E}}$ scales with $1/s_0^3$ (bending) and $1/s_0$ (torsion)—so sweeping the wing while keeping $s$ constant lengthens and softens the structural beam $s_0 = s/\\cos\\Lambda$.\n\n"
+            f"**Predictions (Analytical Verification):**\n"
+            f"- Setting $\\Lambda = 0^\\circ$ gives $s_\\Lambda = 0$, $c_\\Lambda = 1$, $r = 0$, and $s_0 = s$: the swept matrices collapse identically to the textbook straight-wing system, "
+            f"recovering the closed-form divergence formula $q_{{\\mathrm{{div}}}} = \\frac{{3GJ}}{{c s^2 a x_A}}$ ($V_{{\\mathrm{{div}}}} \\approx 169\\ \\mathrm{{m/s}}$ for `Reg 2211346`)."
+        )
+
+
+# ==============================================================================
+# 9. MAIN STREAMLIT APPLICATION LAYOUT
 # ==============================================================================
 def main():
     init_session_state()
@@ -1379,7 +2152,6 @@ def main():
     with st.sidebar:
         st.header("Model Assumptions & Results")
 
-        # Student / Registration Number
         stu_choice = st.selectbox(
             "Student / Registration Number:",
             options=list(REG_PRESETS.keys()),
@@ -1414,7 +2186,6 @@ def main():
         show_leg = c_disp1.checkbox("Show Legends", key="show_leg")
         use_colors = c_disp2.toggle("Mode Colors", key="color_modes")
 
-        # Current config & active refinement step
         cfg = {
             "aero_damp": st.session_state["aero_damp"],
             "lift": st.session_state["lift"],
@@ -1447,19 +2218,16 @@ def main():
 
         st.button("Next Step ▶", use_container_width=True, on_click=next_step_callback)
 
-        # Separated Export Settings & Download Bundles
         st.divider()
         st.subheader("Export Settings & Downloads")
         include_svg = st.toggle("Vector SVG Plots (OFF = PNG only)", key="include_svg")
 
-        # Run cached solver before building download buttons
         res = run_cached_simulation(
             tmp_solver.reg_str,
             cfg["aero_damp"], cfg["lift"], cfg["struct"],
             cfg["span"], cfg["sweep_b"], cfg["shape"],
         )
 
-        # Single-click ZIP export for current configuration
         if st.button("Prepare Export All (ZIP)", type="primary", use_container_width=True):
             st.session_state["zip_current"] = build_export_zip(
                 tmp_solver.reg_str, cfg, plot_lams, show_leg, use_colors, include_svg, batch_all_steps=False
@@ -1486,7 +2254,6 @@ def main():
                 use_container_width=True,
             )
 
-        # Live Summary Table in Sidebar
         st.divider()
         st.subheader("Live Summary Table")
         summary_rows = [
@@ -1500,9 +2267,10 @@ def main():
         st.dataframe(summary_rows, hide_index=True, use_container_width=True, height=340)
 
     # --------------------------------------------------------------------------
-    # MAIN AREA: 5 WORKSPACE TABS
+    # MAIN AREA: 6 WORKSPACE TABS (NEW BASICS TAB + 5 INTERACTIVE ANALYSIS TABS)
     # --------------------------------------------------------------------------
-    tab1, tab2, tab3, tab4, tab5 = st.tabs([
+    tab0, tab1, tab2, tab3, tab4, tab5 = st.tabs([
+        "0. Basics: Flutter & Divergence",
         "1. Critical Speeds vs Sweep",
         "2. Frequency vs Speed (V-f)",
         "3. Damping Ratio vs Speed (V-g)",
@@ -1510,8 +2278,13 @@ def main():
         "5. Formulas & Matrices",
     ])
 
+    # --- TAB 0: BASICS (FLUTTER, DIVERGENCE & WING SWEEP) ---
+    with tab0:
+        render_basics_tab(dark_mode)
+
     # --- TAB 1: CRITICAL SPEEDS ---
     with tab1:
+        render_tab1_guide(res, cfg, active_step)
         fig_crit = make_crit_figure(res, show_leg, dark=dark_mode)
         render_svg_plot(fig_crit, "crit", max_width="82%")
         plt.close(fig_crit)
@@ -1536,6 +2309,7 @@ def main():
 
     # --- TAB 2: V-f ---
     with tab2:
+        render_tab2_guide(res, cfg, plot_lams)
         fig_vf = make_vf_figure(res, plot_lams, show_leg, use_colors, dark=dark_mode)
         render_svg_plot(fig_vf, "vf")
         plt.close(fig_vf)
@@ -1560,6 +2334,7 @@ def main():
 
     # --- TAB 3: V-g ---
     with tab3:
+        render_tab3_guide(res, cfg, plot_lams)
         fig_vg = make_vg_figure(res, plot_lams, show_leg, use_colors, dark=dark_mode)
         render_svg_plot(fig_vg, "vg")
         plt.close(fig_vg)
@@ -1584,6 +2359,7 @@ def main():
 
     # --- TAB 4: ASSUMPTIONS & TRADE-OFFS ---
     with tab4:
+        render_tab4_guide(cfg, active_step)
         ad, li, st_opt, sp, sb, sh = (
             cfg["aero_damp"], cfg["lift"], cfg["struct"],
             cfg["span"], cfg["sweep_b"], cfg["shape"],
@@ -1680,6 +2456,7 @@ def main():
     # --- TAB 5: FORMULAS & MATRICES ---
     with tab5:
         M = get_matrix_data(cfg, active_step, tmp_solver.reg_str)
+        render_tab5_guide(M)
 
         top_l, top_r1, top_r2 = st.columns([2.5, 1.3, 1.0])
         top_l.markdown(f"### Governing Equations & Closed-Form Matrices ({M['step']}, {M['dof']})")
