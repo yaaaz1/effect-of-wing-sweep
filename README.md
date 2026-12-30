@@ -3,7 +3,7 @@
 Computational framework for the aeroelastic stability analysis of straight and swept wings. It computes static divergence and dynamic flutter speeds for sweep angles from $-30^\circ$ to $+30^\circ$ in $5^\circ$ steps, using reduced-order bending-torsion models with explicitly stated assumptions. Positive angles denote backward sweep and negative angles denote forward sweep. The projected semi-span $s$ is held constant across all angles, so the planform area is the same for every configuration and the comparison isolates the effect of sweep itself.
 
 The project pursues two objectives:
-- **Primary**: quantify how sweep changes divergence and flutter speeds for a cantilevered wing whose per-unit-span structural properties (bending rigidity, torsional rigidity and mass) are held constant across sweep angles;
+- **Primary**: quantify how sweep changes divergence and flutter speeds for a cantilevered wing whose structural properties are held constant across sweep angles;
 - **Additional**: assess how sensitive the predictions are to the assumed bending mode shape, by extending the 2-DOF model to 3-DOF.
 
 ## Features
@@ -31,7 +31,7 @@ Speeds are in m/s, with structural damping $\zeta = 1\\%$, where $V_D$ denotes t
 | 3-DOF | $V_D$ | 161.15 | 161.78 | 162.49 | 163.45 | 164.79 | 166.63 | 169.06 | 172.23 | 176.30 | 181.50 | 188.21 | 197.05 | 209.13 |
 | 3-DOF | $V_F$ | 83.22 | 78.85 | 74.89 | 71.51 | 68.89 | 67.16 | 66.38 | 66.58 | 67.73 | 69.74 | 72.49 | 75.80 | 79.50 |
 
-- **Divergence** falls slightly with forward sweep, to a minimum of 164.70 m/s between $-25^\circ$ and $-20^\circ$, then rises steadily with backward sweep to about 202 m/s at $+30^\circ$. The asymmetry follows from the $\sin\Lambda$-dependent off-diagonal terms of the aerodynamic stiffness matrix $\mathbf{C}$;
+- **Divergence** falls slightly with forward sweep in the 2-DOF model, reaching a minimum of 164.70 m/s at both $-25^\circ$ and $-20^\circ$, then rises steadily with backward sweep to about 202 m/s at $+30^\circ$, whereas in the 3-DOF model the divergence speed increases monotonically from 161.15 m/s at $-30^\circ$ to 209.13 m/s at $+30^\circ$. In both models, the asymmetry follows from the $\sin\Lambda$-dependent off-diagonal terms of the aerodynamic stiffness matrix $\mathbf{C}$;
 - **Flutter** in the 2-DOF model appears at $-30^\circ$, $-25^\circ$, $+25^\circ$ and $+30^\circ$. The 3-DOF model predicts flutter at every sweep angle, with the lowest speed at zero sweep (66.38 m/s). The absence of flutter at zero sweep in the 2-DOF model may be related to the limitations of its assumed bending representation. It should not be interpreted as proof of dynamic stability.
 
 These values indicate sweep trends rather than exact speeds, given the strip-theory and low-order assumptions.
@@ -97,7 +97,8 @@ The two numerical formulations agree exactly, and the divergence speed matches t
 - **Flow regime and speed range**: incompressible, subsonic flow, analysed up to a computational limit of 250 m/s;
 - **Linearised aerodynamics**: small, fixed initial incidence $\theta_0$. Linear loads including the pitch-rate moment $M_{\dot\theta} = -1.2$;
 - **Linear structure and damping**: small linear-elastic deformations with Rayleigh structural damping ($\zeta = 1\\%$), giving linear inertia, stiffness and proportional damping matrices;
-- **Uniform structure**: bending rigidity $EI$, torsional rigidity $GJ$ and mass per unit span are uniform along the span and kept constant across sweep angles $\Lambda$. The modal stiffness matrix $\mathbf{E}$ still depends on $\Lambda$ through $s_0$;
+- **Uniform structure**: bending rigidity $EI$, torsional rigidity $GJ$ and mass per unit area $m$ are kept constant across sweep angles $\Lambda$;
+- **Parameters**: structural properties and the elastic-axis position $x_f$ are derived from the last three digits of the student registration number (default: `2211346`), which can be set in the parameter block of each standalone script or through the `dynamicapp.m` interface. Changing the registration number therefore affects the predicted results;
 - **Assumed mode shapes**: 2-DOF with one bending and one torsion mode, 3-DOF with two bending and one torsion mode.
 
 Different defensible assumptions lead to different results, and the interactive application is built to make that dependence visible.
@@ -150,7 +151,7 @@ run('dynamicapp/dynamicapp.m')
 run('dynamicapp/base_code/FinalAeroelasticityCodeV5.m')
 ```
 
-Parameters are set in the block at the top of each script. Per-script notes are in [docs](docs/).
+Per-script notes are in [docs](docs/).
 
 > **⚠ WARNING**
 > - The standalone scripts and `FinalAeroelasticityCodeV5.m` begin with `clear`, `clc` and `close all`. Running them with `run()` clears your current workspace and closes open figures. Save any variables you need before running them;
