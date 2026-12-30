@@ -68,7 +68,9 @@ run('convergence_study.m')
 
 The CSV files list every speed for every model and angle, and the percentage change between successive models.
 
-> **⚠ Warning.** The script overwrites `convergence_results.csv` and `convergence_diffs.csv` in this folder without confirmation.
+> **⚠ WARNING**
+> - This script begins with `clear`, `clc` and `close all`. Running it with `run()` clears your current workspace and closes open figures. Save any variables you need before running it;
+> - The script writes `convergence_results.csv` and `convergence_diffs.csv` to the current folder. Existing files with the same names are overwritten without confirmation.
 
 ## Limitations
 
